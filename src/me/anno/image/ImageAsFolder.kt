@@ -150,7 +150,7 @@ object ImageAsFolder {
     @JvmStatic
     private fun createSwizzle(
         file: FileReference, folder: InnerFolder, name: String,
-        swizzle: Char, inverse: Boolean
+        swizzle: Char, inverse: Boolean,
     ) {
         createSwizzle(file, folder, name) { srcImage ->
             createSwizzleImage(srcImage, swizzle, inverse)

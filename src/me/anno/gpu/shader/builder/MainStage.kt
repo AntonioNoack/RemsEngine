@@ -402,11 +402,9 @@ class MainStage {
         // define all required functions
         // work-around: like in C, declare the function header, and then GLSL will find the dependency by itself :)
         if (isFragmentStage) {
+            uniqueFunctions.add(ShaderLib.dither2x2)
             if (settings != null) {
                 uniqueFunctions.add(ShaderLib.octNormalPacking)
-            }
-            if (ditherMode == DitherMode.DITHER2X2) {
-                uniqueFunctions.add(ShaderLib.dither2x2)
             }
         }
 

@@ -140,7 +140,7 @@ data class DeferredSettings(val layerTypes: List<DeferredLayerType>) {
         textures: List<String>?,
         vertexPostProcessing: List<ShaderStage>,
         pixelPostProcessing: List<ShaderStage>,
-        ditherMode: DitherMode
+        ditherMode: DitherMode,
     ): Shader {
         val vertex = if (instanced) "#define INSTANCED;\n$vertexShader" else vertexShader
         val builder = ShaderBuilder(shaderName, this, ditherMode)
@@ -185,26 +185,23 @@ data class DeferredSettings(val layerTypes: List<DeferredLayerType>) {
     }
 
     fun appendLayerWriters(output: StringBuilder, disabledLayers: BooleanArrayList?, useRandomness: Boolean) {
-        for (index in semanticLayers.indices) {
-            val defRR = if (useRandomness) "defRR$index" else null
-            if (useRandomness) {
-                output.append("float ").append(defRR)
-                    .append(" = random(0.001 * gl_FragCoord.xy + vec2(")
-                    .append(index).append(".0,defRRT))-0.5;\n")
-            }
-            val layer = semanticLayers[index]
+        if (useRandomness) output.append("float defLayerRnd = getDitherLimit2x2(gl_FragCoord.xy, gl_SampleID) - 0.5;\n")
+        val defRR = if (useRandomness) "defLayerRnd" else null
+        for (i in semanticLayers.indices) {
+            val layer = semanticLayers[i]
             if (disabledLayers == null || !disabledLayers[layer.texIndex]) {
                 layer.appendLayer(output, defRR, useRandomness)
             }
         }
-        for (slot in emptySlots) {
-            if (disabledLayers == null || !disabledLayers[slot.index]) {
-                val value = when (slot.mask.length) {
+        for (i in emptySlots.indices) {
+            val (index, name, mask) = emptySlots[i]
+            if (disabledLayers == null || !disabledLayers[index]) {
+                val value = when (mask.length) {
                     1 -> " = 1.0;\n"
                     2 -> " = vec2(0.0,1.0);\n"
                     else -> " = vec3(0.0,0.0,1.0);\n"
                 }
-                output.append(slot.name).append('.').append(slot.mask).append(value)
+                output.append(name).append('.').append(mask).append(value)
             }
         }
     }

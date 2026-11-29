@@ -6,7 +6,6 @@ import me.anno.gpu.buffer.LineBuffer.addLine
 import me.anno.maths.Maths.TAU
 import me.anno.maths.Maths.mix
 import me.anno.utils.Color.black
-import me.anno.utils.pooling.JomlPools
 import me.anno.utils.structures.lists.Lists.createArrayList
 import me.anno.utils.types.Booleans.toInt
 import org.joml.Matrix4x3
@@ -133,16 +132,14 @@ object LineShapes {
         positions[0].set(from)
         positions[1].set(to)
 
-        val dirZ = Vector3d(to).sub(from)
+        val dirZ = to.sub(from, tmpVec3d[6])
         val length = dirZ.length()
 
-        if (length == 0.0 || !length.isFinite()) return
-
-        val dirX = JomlPools.vec3d.create()
-        val dirY = JomlPools.vec3d.create()
+        val dirX = tmpVec3d[7]
+        val dirY = tmpVec3d[8]
         dirZ.findSystem(dirX, dirY, true)
 
-        val to2 = from.mix(to, 0.7, JomlPools.vec3d.create())
+        val to2 = from.mix(to, 0.7, tmpVec3d[9])
         dirX.normalize(length * 0.15)
         dirY.normalize(length * 0.15)
 
@@ -158,8 +155,6 @@ object LineShapes {
         for (i in 2 until 6) {
             addLine(positions[1], positions[i], color)
         }
-
-        JomlPools.vec3d.sub(3)
     }
 
     fun drawArrowZ(entity: Entity?, z0: Double, z1: Double, color: Int = defaultColor) {
@@ -221,6 +216,7 @@ object LineShapes {
         addLine(positions[4], positions[5], color)
     }
 
+    @Suppress("unused")
     fun drawBox(entity: Entity?, halfExtents: Vector3d?) {
         drawBox(entity, defaultColor, halfExtents)
     }

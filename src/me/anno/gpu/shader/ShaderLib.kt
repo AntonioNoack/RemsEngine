@@ -91,14 +91,17 @@ object ShaderLib {
             "}"
 
     const val dither2x2 = "" +
-            "bool dither2x2(float opacity, vec2 uvf, int sampleId) {\n" +
-            "  ivec2 uvi = ivec2(floor(uvf)) & ivec2(1);\n" +
+            "float getDitherLimit2x2(vec2 uvf, int sampleId) {\n" +
+            "  ivec2 uvi = ivec2(uvf) & ivec2(1);\n" +
             "  int index = (uvi.x + uvi.y * 2 + sampleId) & 3;\n" +
             "  float limit = 0.20;\n" +
             "  if (index == 1) limit = 0.60;\n" +
             "  if (index == 2) limit = 0.80;\n" +
             "  if (index == 3) limit = 0.40;\n" +
-            "  return opacity < limit;\n" +
+            "  return limit;\n" +
+            "}\n" +
+            "bool dither2x2(float opacity, vec2 uvf, int sampleId) {\n" +
+            "  return opacity < getDitherLimit2x2(uvf, sampleId);\n" +
             "}\n"
 
     val brightness = "" +
@@ -579,7 +582,7 @@ object ShaderLib {
         varyings: List<Variable>,
         fragmentVariables: List<Variable>,
         fragmentShader: String,
-        textures: List<String>
+        textures: List<String>,
     ): BaseShader {
         val shader = BaseShader(shaderName, vertexVariables, vertexShader, varyings, fragmentVariables, fragmentShader)
         if (textures.isNotEmpty()) shader.setTextureIndices(textures)

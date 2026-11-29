@@ -5,12 +5,14 @@ import java.util.BitSet
 fun main() {
     // given an n x m labyrinth, starting in the center,
     //  what is the average path-length of the first discovery?
-    println(labyLen(2, 2))
-    println(labyLen(2, 3))
-    println(labyLen(2, 4))
-    println(labyLen(3, 3))
-    println(labyLen(2, 5))
-    println(labyLen(3, 4))
+    repeat(10) {
+        printLabyLen(2, it + 1)
+    }
+}
+
+fun printLabyLen(sx: Int, sy: Int) {
+    val value = labyLen(sx, sy)
+    println("$sx x $sy: $value")
 }
 
 // runtime: 3^(n*m) (only usable for small sizes)
