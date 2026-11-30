@@ -194,7 +194,7 @@ class MainStage {
                     code.append("(int index, vec2 uv, float cosTheta, float depth){\n")
                     code.append("vec3 uvw = vec3(uv*.5+.5,depth);\n")
                 }
-                code.append("float sum,du;\n")
+                code.append("float sum=0.0,du;\n")
                 if (isMoreThanOne) code.append("switch(index){\n")
                 for (index in 0 until uniform.arraySize) {
                     val nameIndex = name + index.toString()

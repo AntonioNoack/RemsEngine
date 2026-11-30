@@ -95,7 +95,12 @@ class SceneView(val renderView: RenderView, style: Style) : PanelStack(style) {
             testSceneWithUI(title, prefab.newInstance(), init)
         }
 
-        fun testSceneWithUI(title: String, source: FileReference, renderMode: RenderMode, init: ((SceneView) -> Unit)? = null) {
+        fun testSceneWithUI(
+            title: String,
+            source: FileReference,
+            renderMode: RenderMode,
+            init: ((SceneView) -> Unit)? = null,
+        ) {
             testSceneWithUI(title, source) { sceneView ->
                 (sceneView.editControls as DraggingControls).settings.renderMode = renderMode
                 init?.invoke(sceneView)
@@ -104,7 +109,7 @@ class SceneView(val renderView: RenderView, style: Style) : PanelStack(style) {
 
         fun testSceneWithUI(
             title: String, scene: PrefabSaveable,
-            renderMode: RenderMode, init: ((SceneView) -> Unit)? = null
+            renderMode: RenderMode, init: ((SceneView) -> Unit)? = null,
         ) {
             testSceneWithUI(title, scene) { sceneView ->
                 (sceneView.editControls as DraggingControls).settings.renderMode = renderMode
@@ -153,11 +158,14 @@ class SceneView(val renderView: RenderView, style: Style) : PanelStack(style) {
             return sceneView
         }
 
+        var enableVR = false
         fun tryStartVR(sceneView: SceneView) {
-            addEvent {
+            if (enableVR) addEvent {
                 val osWindow = GFX.someWindow
                 VRRenderingRoutine.tryStartVR(osWindow, sceneView.renderView)
             }
+            // else the penalty to start is too big (for me) on Ubuntu,
+            // it takes ~2-3 extra seconds for SteamVR to start up every time
         }
     }
 }
