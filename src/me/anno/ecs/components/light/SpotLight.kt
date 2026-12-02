@@ -22,7 +22,7 @@ import org.joml.Vector3f
 import kotlin.math.atan
 import kotlin.math.tan
 
-class SpotLight : TexturedLight(LightType.SPOT) {
+open class SpotLight : TexturedLight(LightType.SPOT) {
 
     @Range(0.0, 179.0)
     var innerConeAngleDegrees = 70f

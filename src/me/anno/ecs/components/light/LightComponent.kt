@@ -119,7 +119,7 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
 
     abstract fun getLightPrimitive(): Mesh
 
-    fun ensureShadowBuffers() {
+    open fun ensureShadowBuffers() {
         if (hasShadow) {
             // only a single one is supported for PointLights,
             // because more makes no sense
@@ -208,13 +208,16 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
     )
 
     open fun updateShadowMaps(cascadeIndex: Int) {
-
         lastDrawn = Time.gameTimeNanos
+        val result = shadowTextures as FramebufferArray
+        updateShadowMaps(cascadeIndex, pipeline, entity!!, result)
+    }
 
-        val pipeline = pipeline
-        val entity = entity!!
+    open fun updateShadowMaps(
+        cascadeIndex: Int, pipeline: Pipeline,
+        entity: Entity, result: FramebufferArray,
+    ) {
         entity.validateTransform()
-
         val transform = entity.transform
         val drawTransform = transform.getDrawMatrix()
         val resolution = shadowMapResolution
@@ -224,7 +227,6 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
         val rotation = global.getUnnormalizedRotation(RenderState.cameraRotation)
         val direction = rotation.transform(RenderState.cameraDirection.set(0.0, 0.0, -1.0))
         // val originalWorldScale = RenderState.worldScale // test frustum
-        val result = shadowTextures as FramebufferArray
         // only fill pipeline once? probably better...
         val tmpPos = JomlPools.vec3d.create().set(position)
         val root = rootOverride ?: entity.getRoot(Entity::class)
@@ -251,15 +253,15 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
                 }
             }
         }
-        JomlPools.vec3d.sub(1)
+        JomlPools.vec3d.sub(1) // tmpPos
     }
 
-    private fun renderCascade(
+    open fun renderCascade(
         pipeline: Pipeline, root: PrefabSaveable?,
         position: Vector3d, tmpPos: Vector3d, cascadeIndex: Int,
         rotation: Quaternionf, direction: Vector3f,
         drawTransform: Matrix4x3, resolution: Int,
-        result: FramebufferArray
+        result: FramebufferArray,
     ) {
         // reset position
         position.set(tmpPos)

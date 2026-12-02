@@ -68,7 +68,6 @@ class Transform() : Saveable() {
         return dst.translationRotateScale(pos, rot, sca)
     }
 
-    @Suppress("unused")
     fun getDrawnMatrix(): Matrix4x3 {
         return drawnTransform
     }

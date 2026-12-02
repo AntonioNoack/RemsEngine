@@ -42,7 +42,7 @@ import org.joml.Vector3d
  * environment map for reflections,
  * radiance map, sky map, ...
  * */
-class EnvironmentMap : LightComponentBase(), OnDrawGUI {
+open class EnvironmentMap : LightComponentBase(), OnDrawGUI {
 
     @Range(1.0, 8192.0)
     var resolution = 256

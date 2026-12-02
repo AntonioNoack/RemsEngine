@@ -177,11 +177,11 @@ class RenderForwardPlusNode : RenderViewNode(
                                 // local coordinates of the point in the light "cone"
                                 // removed switch(), because WebGL had issues with continue inside it...
                                 LightType.entries.joinToString("") { type ->
-                                    val start = if (type.ordinal == 0) "if" else " else if"
+                                    val start = if (type.id == 0) "if" else " else if"
                                     val cutoffKeyword = "continue"
                                     val withShadows = true
                                     "$start(lightType == ${type.id}){${
-                                        LightType.getShaderCode(type, cutoffKeyword, withShadows)
+                                        type.getShaderCode(cutoffKeyword, withShadows)
                                     }}"
                                 } + "\n" +
                                 addSpecularLight +
@@ -195,8 +195,8 @@ class RenderForwardPlusNode : RenderViewNode(
                                 colorToSRGB +
                                 "   finalResult = vec4(finalColor, finalAlpha);\n"
                     ).add(randomGLSL).add(tonemapGLSL).add(getReflectivity).add(sampleSkyboxForAmbient)
-                        .add(brightness).add(FillLightBucketsNode.Companion.getBucketId)
-                        .add(FillLightBucketsNode.Companion.lightBucketsReadonlyDeclaration).add(loadMat4x3),
+                        .add(brightness).add(FillLightBucketsNode.getBucketId)
+                        .add(FillLightBucketsNode.lightBucketsReadonlyDeclaration).add(loadMat4x3),
                     finalResultStage
                 )
             }
@@ -251,7 +251,7 @@ class RenderForwardPlusNode : RenderViewNode(
         // verify that the bucket has enough data
         assertTrue(
             isPointerValid(bucketInput.pointer) &&
-                    bucketInput.elementCount >= numBucketsX * numBucketsY * FillLightBucketsNode.Companion.lightBucketSize
+                    bucketInput.elementCount >= numBucketsX * numBucketsY * FillLightBucketsNode.lightBucketSize
         )
 
         pipeline.bakeSkybox(skyResolution)

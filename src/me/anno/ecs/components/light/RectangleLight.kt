@@ -19,7 +19,7 @@ import org.joml.Vector3f
  * todo support shadows for one-sided rectangle lights? -> use SpotLight with texture for now
  * todo factor to make one side dimmer? if so, same for circle-light
  * */
-class RectangleLight : TexturedLight(LightType.RECTANGLE) {
+open class RectangleLight : TexturedLight(LightType.RECTANGLE) {
 
     @Range(0.0, 1.0)
     var width = 0.1f

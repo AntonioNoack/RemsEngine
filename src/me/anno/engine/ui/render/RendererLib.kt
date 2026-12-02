@@ -94,10 +94,10 @@ object RendererLib {
             // local coordinates of the point in the light "cone"
             // removed switch(), because WebGL had issues with continue inside it...
             LightType.entries.joinToString("") { type ->
-                val start = if (type.ordinal == 0) "if" else " else if"
+                val start = if (type.id == 0) "if" else " else if"
                 val cutoffKeyword = "continue"
                 val withShadows = true
-                "$start(lightType == ${type.id}){\n${LightType.getShaderCode(type, cutoffKeyword, withShadows)}}"
+                "$start(lightType == ${type.id}){\n${type.getShaderCode(cutoffKeyword, withShadows)}}"
             } + "\n" +
             addSpecularLight +
             addDiffuseLight +

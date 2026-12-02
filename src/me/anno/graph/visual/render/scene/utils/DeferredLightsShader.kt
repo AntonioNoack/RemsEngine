@@ -50,7 +50,7 @@ private constructor(
             graph: FlowGraph, firstInputIndex: Int,
             shaders: Array<GraphShader?>
         ): Shader {
-            val id = type.ordinal * 2 + isInstanced.toInt()
+            val id = type.id * 2 + isInstanced.toInt()
             val (shader, typeValues) = shaders.getOrPut(id) {
                 DeferredLightsShader(inputs, name, type, isInstanced, graph, firstInputIndex)
                     .finish()
@@ -80,14 +80,16 @@ private constructor(
         extraFunctions: StringBuilder,
         expressions: String
     ): ShaderStage {
-        val variables = types.indices.map { i ->
-            val typeI = GLSLType.floats[types[i].workDims - 1]
-            val nameI = types[i].glslName
-            Variable(typeI, nameI, VariableMode.OUT)
-        } + typeValues.map { (k, v) -> Variable(v.type, k) } +
-                extraVariables +
-                listOf(Variable(GLSLType.V4F, "result", VariableMode.OUT))
-
+        val variables = buildList {
+            types.indices.mapTo(this) { i ->
+                val typeI = GLSLType.floats[types[i].workDims - 1]
+                val nameI = types[i].glslName
+                Variable(typeI, nameI, VariableMode.OUT)
+            }
+            typeValues.mapTo(this) { (k, v) -> Variable(v.type, k) }
+            addAll(extraVariables)
+            add(Variable(GLSLType.V4F, "result", VariableMode.OUT))
+        }
 
         return ShaderStage("r-light-f0", variables, expressions)
             .add(extraFunctions.toString())
@@ -111,7 +113,7 @@ private constructor(
         builder.addFragment(inputsForLightsStage(typeValues, extraVariables, extraFunctions, expressions))
         builder.addFragment(finalPositionStage())
         builder.addFragment(createMainFragmentStage(type, isInstanced))
-        shader = builder.create(getKey(), "${type.ordinal}-${isInstanced.toInt()}")
+        shader = builder.create(getKey(), "${type.id}-${isInstanced.toInt()}")
     }
 
     override val currentShader: Shader get() = shader

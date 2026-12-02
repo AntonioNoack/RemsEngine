@@ -14,7 +14,7 @@ import org.joml.Quaternionf
 import org.joml.Vector3d
 import org.joml.Vector3f
 
-class CircleLight : TexturedLight(LightType.CIRCLE) {
+open class CircleLight : TexturedLight(LightType.CIRCLE) {
 
     @Range(0.0, 1.0)
     var radius = 0.1f

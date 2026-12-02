@@ -233,7 +233,7 @@ object LightShaders {
     fun createMainFragmentStage(type: LightType, isInstanced: Boolean): ShaderStage {
         val withShadows = !isInstanced
         val cutoffKeyword = "discard"
-        val coreFragment = LightType.getShaderCode(type, cutoffKeyword, withShadows)
+        val coreFragment = type.getShaderCode(cutoffKeyword, withShadows)
         val fragment = ShaderStage(
             "ls-f", listOf(
                 Variable(GLSLType.V4F, "data0").flat(),
@@ -337,7 +337,7 @@ object LightShaders {
     fun getShader(settingsV2: DeferredSettings, type: LightType): Shader {
         val isInstanced = GFXState.instanceData.currentValue != MeshInstanceData.DEFAULT
         val useMSAA = useMSAA
-        val key = type.ordinal * 4 + useMSAA.toInt(2) + isInstanced.toInt()
+        val key = type.id * 4 + useMSAA.toInt(2) + isInstanced.toInt()
         return shaderCache.getOrPut(settingsV2 to key) {
 
             val builder = ShaderBuilder("Light-$type-$isInstanced")
@@ -384,7 +384,7 @@ object LightShaders {
             builder.addFragment(deferredStage)
             builder.addFragment(fragment)
             if (useMSAA) builder.glslVersion = 400 // required for gl_SampleID
-            builder.create(getKey(), "lht${type.ordinal}")
+            builder.create(getKey(), "lht${type.id}")
         }
     }
 }

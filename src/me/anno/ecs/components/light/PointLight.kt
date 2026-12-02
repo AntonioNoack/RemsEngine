@@ -29,7 +29,7 @@ import org.joml.Vector3f
 
 // todo add visual light cone to all lights; somehow must be post-processing, or like glass, I'd guess... (cannot show background brighter)
 
-class PointLight : LightComponent(LightType.POINT) {
+open class PointLight : LightComponent(LightType.POINT) {
 
     @Range(0.0, 5.0)
     var lightSize = 0.0

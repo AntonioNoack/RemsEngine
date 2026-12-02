@@ -16,7 +16,7 @@ import org.joml.Quaternionf
 import org.joml.Vector3d
 import org.joml.Vector3f
 
-class DirectionalLight : LightComponent(LightType.DIRECTIONAL) {
+open class DirectionalLight : LightComponent(LightType.DIRECTIONAL) {
 
     /**
      * typically a directional light will be the sun;

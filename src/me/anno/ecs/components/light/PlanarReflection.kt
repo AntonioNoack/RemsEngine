@@ -36,7 +36,7 @@ import org.joml.Vector3f
 import org.joml.Vector4i
 import kotlin.math.abs
 
-class PlanarReflection : LightComponentBase(), OnDrawGUI {
+open class PlanarReflection : LightComponentBase(), OnDrawGUI {
 
     // todo support lower resolution, e.g. half
 
