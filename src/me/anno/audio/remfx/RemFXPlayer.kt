@@ -19,8 +19,6 @@ open class RemFXPlayer : Component(), OnUpdate {
             stream?.stop()
             updateGlobalDistanceModel()
 
-            println("starting audio")
-
             stream = stream1
             stream1.alSource.setVolume(1f)
             stream1.alSource.setSpeed(1f)
@@ -31,7 +29,7 @@ open class RemFXPlayer : Component(), OnUpdate {
     }
 
     @DebugProperty
-    val isPlaying get() = stream?.isPlaying == true
+    val isPlaying get() = stream?.isPlaying ?: false
 
     @DebugAction
     fun stop() {
@@ -53,9 +51,6 @@ open class RemFXPlayer : Component(), OnUpdate {
     }
 
     val sounds = ArrayList<Sound>()
-
-    // todo bug: there is a 10% chance that it doesn't play anything...
-    //  isPlaying returns true though...
 
     val context = RemFXContext()
     open fun fill(bufferIndex: Long, left: ShortArray, right: ShortArray) {

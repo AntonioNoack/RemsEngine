@@ -90,7 +90,7 @@ object FlatShaders {
                     // is this [-1,1] or [0,1]? -> looks like it works just fine for now
                     (if (writeDepth) {
                         "#define CUSTOM_DEPTH\n" +
-                        "gl_FragDepth = getColor${depthMS.toInt()}(depthTex, depthSamples, uv, false).$depthMask;\n"
+                                "gl_FragDepth = getColor${depthMS.toInt()}(depthTex, depthSamples, uv, false).$depthMask;\n"
                     } else "") +
                     "}"
         ).apply {
@@ -135,12 +135,22 @@ object FlatShaders {
                 Variable(GLSLType.V1I, "alphaMode"), // 0 = rgba, 1 = rgb, 2 = rrr, 3 = a
                 Variable(GLSLType.V4F, "color"),
                 Variable(GLSLType.V1F, "applyToneMapping"),
+                Variable(GLSLType.V1I, "numColorSamples"),
                 Variable(if (msaa) GLSLType.S2DMS else GLSLType.S2D, "tex"),
             ), "" +
                     tonemapGLSL +
                     "void main() {\n" +
                     "   vec4 col = color;\n" +
-                    "   vec4 data = ${if (msaa) "texelFetch(tex, ivec2(uv * textureSize(tex)), 0)" else "texture(tex, uv)"};\n" +
+                    (if (msaa) {
+                        "" + // resolve samples into one, weighted by alpha
+                                "vec4 data = vec4(0.0);\n" +
+                                "for(int sampleId = 0; sampleId < numColorSamples; sampleId++){\n" +
+                                "   vec4 sample = texelFetch(tex, ivec2(uv * textureSize(tex)), sampleId);\n" +
+                                "   data += vec4(sample.rgb * sample.a, sample.a);\n" +
+                                "}\n" +
+                                "if (data.a > 0.0) data.rgb /= data.a;\n" +
+                                "data.a /= float(numColorSamples);\n"
+                    } else "vec4 data = texture(tex, uv);\n") +
                     alphaModeProcessing +
                     "   if(!(col.x >= -1e38 && col.x <= 1e38)) { col = vec4(1.0,0.0,1.0,1.0); }\n" +
                     "   else if (applyToneMapping > 0.0) { col.rgb = tonemap(applyToneMapping * col.rgb); }\n" +

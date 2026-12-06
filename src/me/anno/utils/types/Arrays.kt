@@ -12,6 +12,10 @@ object Arrays {
         if (this == null || this.size != size) IntArray(size) else this
 
     @JvmStatic
+    fun LongArray?.resize(size: Int) =
+        if (this == null || this.size != size) LongArray(size) else this
+
+    @JvmStatic
     fun FloatArray?.resize(size: Int) =
         if (this == null || this.size != size) FloatArray(size) else this
 
