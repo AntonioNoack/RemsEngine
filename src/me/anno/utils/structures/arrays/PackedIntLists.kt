@@ -17,7 +17,7 @@ import kotlin.math.max
  * */
 class PackedIntLists(
     var size: Int, initialCapacityPerValue: Int,
-    val invalidValue: Int
+    val invalidValue: Int,
 ) {
 
     @InternalAPI
@@ -101,8 +101,12 @@ class PackedIntLists(
     }
 
     inline fun forEach(index: Int, callback: (Int) -> Unit): Int {
+        val offsets = offsets
+        if (index !in offsets.indices) return 0
+
         val pos0 = offsets[index]
         var pos = pos0
+        val values = values
         while (true) {
             val value = values[pos]
             if (value == invalidValue) return pos - pos0
@@ -112,8 +116,12 @@ class PackedIntLists(
     }
 
     fun getSize(index: Int): Int {
+        val offsets = offsets
+        if (index !in offsets.indices) return 0
+
         var pos = offsets[index]
         var count = 0
+        val values = values
         while (values[pos] != invalidValue) {
             count++
             pos++
