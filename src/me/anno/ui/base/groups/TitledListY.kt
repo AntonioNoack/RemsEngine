@@ -6,6 +6,7 @@ import me.anno.ui.Style
 import me.anno.ui.base.text.TextStyleable
 import me.anno.ui.input.InputVisibility
 import me.anno.ui.input.components.TitlePanel
+import me.anno.utils.types.Booleans.toInt
 import me.anno.utils.types.Strings.isBlank2
 
 open class TitledListY(val title: NameDesc, val visibilityKey: String, style: Style) :
@@ -21,6 +22,22 @@ open class TitledListY(val title: NameDesc, val visibilityKey: String, style: St
             }
         }
         onlyUseWeights = true
+    }
+
+    override fun onUpdate() {
+        super.onUpdate()
+        showOrHideChildren()
+    }
+
+    var hideIfEmpty = true
+
+    fun showOrHideChildren() {
+        val isVisible = InputVisibility[visibilityKey]
+        val i0 = (titleView != null).toInt()
+        for (i in i0 until children.size) {
+            children[i].isVisible = isVisible
+        }
+        if (hideIfEmpty) titleView?.isVisible = children.size > 1
     }
 
     override var textColor: Int
