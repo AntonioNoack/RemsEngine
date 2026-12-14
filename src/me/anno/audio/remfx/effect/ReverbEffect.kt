@@ -51,7 +51,7 @@ class ReverbEffect(val sound: Sound) : Sound {
 
             // calculate reverb
             val amplitudeS16 = (amplitude * 65536).toInt()
-            for (j in context.indices) {
+            context.forEach { j ->
                 add((vl[j + readOffset] * amplitudeS16).shr(16), j, left)
                 add((vr[j + readOffset] * amplitudeS16).shr(16), j, right)
             }

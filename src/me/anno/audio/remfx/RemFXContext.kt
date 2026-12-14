@@ -15,4 +15,15 @@ class RemFXContext {
 
     val indices get() = bufferOffset until bufferOffset + bufferSize
 
+    /**
+     * .indices has dynamic allocations with the current Kotlin compiler,
+     * so we should rather use this
+     * */
+    inline fun forEach(callback: (Int) -> Unit) {
+        val i0 = bufferOffset
+        for (i in i0 until i0 + bufferSize) {
+            callback(i)
+        }
+    }
+
 }

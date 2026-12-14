@@ -188,6 +188,24 @@ class RenderMode private constructor(
                 .finish()
         )
 
+        val WITHOUT_GRID_MSAA = RenderMode(
+            "Without Grid MSAA",
+            QuickPipeline()
+                .then(BoxCullingNode())
+                .then(MSAAHelperNode())
+                .then1(RenderDeferredNode(), opaqueNodeSettings)
+                .then(RenderDecalsNode())
+                .then(RenderLightsNode())
+                .then(SSAONode())
+                .then(CombineLightsNode())
+                .then(SSRNode())
+                .then(RenderTransparentNode())
+                .thenBloomAndExposure()
+                .thenAlphaBlendPass()
+                .then(FXAANode())
+                .finish()
+        )
+
         // todo MSAA DEFERRED and FORWARD are very slow in VR (1 fps), and task manager shows a mysterious
         //  ~8GB (100%) VRAM usage although Rem's Engine reports ~2GB -> is VRAM being put onto system memory?
         val MSAA_DEFERRED = RenderMode(

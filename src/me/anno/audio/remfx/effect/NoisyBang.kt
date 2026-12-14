@@ -13,7 +13,7 @@ class NoisyBang : Sound {
 
     override fun add(context: RemFXContext, left: ShortArray, right: ShortArray) {
         var curr = curr
-        for (i in context.indices) {
+        context.forEach { i ->
             val value = random.nextFloat() - 0.5f
             curr += value * w
             curr = clamp(curr, -1f, +1f)

@@ -43,7 +43,7 @@ class NoteSound(frequency: Float) : Sound {
         val wx3 = wx * 3f
 
         val (m1, m2, m3) = harmonics
-        for (i in context.indices) {
+        context.forEach { i ->
             val sound = sin1.next(wx) * m1 + sin2.next(wx2) * m2 + sin3.next(wx3) * m3
             add(context, sound * volumeMod, i, left, right)
         }

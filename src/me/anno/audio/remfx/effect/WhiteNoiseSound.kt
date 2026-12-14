@@ -8,7 +8,7 @@ class WhiteNoiseSound : Sound {
     private val random = Random(1234)
 
     override fun add(context: RemFXContext, left: ShortArray, right: ShortArray) {
-        for (i in context.indices) {
+        context.forEach { i ->
             add(context, random.nextFloat() * 2f - 1f, i, left, right)
         }
     }
