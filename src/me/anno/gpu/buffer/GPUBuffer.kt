@@ -127,7 +127,7 @@ abstract class GPUBuffer(
 
         val nio = getOrCreateNioBuffer()
         val newLimit = nio.position()
-        elementCount = max(elementCount, newLimit / stride)
+        if (newLimit > 0) elementCount = newLimit / stride
         nio.position(0)
         nio.limit(elementCount * stride)
         if (keepBuffer(allowResize, newLimit, keepLarge)) {
@@ -151,7 +151,7 @@ abstract class GPUBuffer(
 
         val nio = getOrCreateNioBuffer()
         val newLimit = nio.position()
-        elementCount = max(elementCount, newLimit / stride)
+        if (newLimit > 0) elementCount = newLimit / stride
         nio.position(0)
         nio.limit(elementCount * stride)
 
