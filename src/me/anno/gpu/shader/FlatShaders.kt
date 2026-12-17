@@ -144,9 +144,10 @@ object FlatShaders {
                     (if (msaa) {
                         "" + // resolve samples into one, weighted by alpha
                                 "vec4 data = vec4(0.0);\n" +
+                                "ivec2 uvi = ivec2(uv * vec2(textureSize(tex)));\n" +
                                 "for(int sampleId = 0; sampleId < numColorSamples; sampleId++){\n" +
-                                "   vec4 sample = texelFetch(tex, ivec2(uv * textureSize(tex)), sampleId);\n" +
-                                "   data += vec4(sample.rgb * sample.a, sample.a);\n" +
+                                "   vec4 color = texelFetch(tex, uvi, sampleId);\n" +
+                                "   data += vec4(color.rgb * color.a, color.a);\n" +
                                 "}\n" +
                                 "if (data.a > 0.0) data.rgb /= data.a;\n" +
                                 "data.a /= float(numColorSamples);\n"
