@@ -119,9 +119,7 @@ object Dict {
         )
         input.setChangeListener { _, index, _ ->
             val option = options[index]
-            DefaultConfig["ui.language"] = option.path
-            // load all translations
-            load(option.data, true)
+            set(option)
             // update spellchecking language
             changeListener(option)
         }
@@ -132,6 +130,12 @@ object Dict {
     operator fun get(default: String, key: String): String {
         collectDefaults?.put(key, default)
         return values[key] ?: default
+    }
+
+    fun set(option: LanguageOption) {
+        DefaultConfig["ui.language"] = option.path
+        // load all translations
+        load(option.data, true)
     }
 
     /**

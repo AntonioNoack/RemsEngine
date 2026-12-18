@@ -13,8 +13,12 @@ import me.anno.ecs.components.light.DirectionalLight
 import me.anno.ecs.components.light.LightComponent
 import me.anno.ecs.components.light.PointLight
 import me.anno.ecs.components.light.SpotLight
-import me.anno.ecs.components.mesh.*
+import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.Mesh
 import me.anno.ecs.components.mesh.MeshAttributes.color0
+import me.anno.ecs.components.mesh.MeshComponent
+import me.anno.ecs.components.mesh.MeshComponentBase
+import me.anno.ecs.components.mesh.SubMesh
 import me.anno.ecs.components.mesh.SubMesh.Companion.createSubMeshes
 import me.anno.ecs.components.mesh.material.Material
 import me.anno.ecs.components.mesh.material.Materials
@@ -43,7 +47,13 @@ import me.anno.mesh.gltf.GLTFConstants.GL_FLOAT
 import me.anno.mesh.gltf.GLTFConstants.GL_UNSIGNED_BYTE
 import me.anno.mesh.gltf.GLTFConstants.GL_UNSIGNED_INT
 import me.anno.mesh.gltf.GLTFConstants.JSON_CHUNK_MAGIC
-import me.anno.mesh.gltf.writer.*
+import me.anno.mesh.gltf.writer.Accessor
+import me.anno.mesh.gltf.writer.AnimationData
+import me.anno.mesh.gltf.writer.BufferView
+import me.anno.mesh.gltf.writer.MaterialData
+import me.anno.mesh.gltf.writer.MeshData
+import me.anno.mesh.gltf.writer.Sampler
+import me.anno.mesh.gltf.writer.SkinData
 import me.anno.utils.Color.b
 import me.anno.utils.Color.g
 import me.anno.utils.Color.r
@@ -59,7 +69,13 @@ import me.anno.utils.types.Floats.toRadians
 import me.anno.utils.types.Ranges.size
 import me.anno.utils.types.Vectors.toLinear
 import org.apache.logging.log4j.LogManager
-import org.joml.*
+import org.joml.AABBf
+import org.joml.Matrix4x3f
+import org.joml.Quaterniond
+import org.joml.Quaternionf
+import org.joml.Vector3d
+import org.joml.Vector3f
+import org.joml.Vector4f
 import speiger.primitivecollections.ObjectToIntHashMap
 import speiger.primitivecollections.UniqueValueIndexMap
 import java.io.ByteArrayOutputStream
@@ -849,19 +865,38 @@ class GLTFWriter private constructor(private val json: ByteArrayOutputStream) :
         return MeshData(mesh, scene.materials, animations)
     }
 
-    private fun defineSceneHierarchy(scene: Saveable, callback: (Exception?) -> Unit) {
+    fun addToScene(mesh: Mesh) {
+        nodes.add(MeshComponent(mesh))
+        children.add(IntArrayList(0))
+        meshes.add(MeshData(mesh, emptyList(), emptyList()))
+    }
+
+    fun addToScene(entity: Entity) {
+        entity.validateTransform()
+        addEntity(entity)
+    }
+
+    fun addToScene(camera: Camera) {
+        nodes.add(camera)
+        children.add(IntArrayList(0))
+        cameras.add(camera)
+    }
+
+    fun addToScene(light: LightComponent) {
+        nodes.add(light)
+        children.add(IntArrayList(0))
+        lights.add(light)
+    }
+
+    fun addToScene(scene: Saveable, callback: (Exception?) -> Unit) {
         when (scene) {
-            is Prefab -> defineSceneHierarchy(scene.getSampleInstance(), callback)
+            is Prefab -> addToScene(scene.getSampleInstance(), callback)
             is Entity -> {
-                scene.validateTransform()
-                addEntity(scene)
+                addToScene(scene)
                 callback(null)
             }
             is Mesh -> {
-                nodes.add(MeshComponent(scene))
-                children.add(IntArrayList(0))
-                meshes.add(MeshData(scene, emptyList(), emptyList()))
-
+                addToScene(scene)
                 callback(null)
             }
             is MeshComponentBase -> {
@@ -880,16 +915,12 @@ class GLTFWriter private constructor(private val json: ByteArrayOutputStream) :
                 } else callback(IllegalArgumentException("Missing mesh"))
             }
             is Camera -> {
-                nodes.add(scene)
-                children.add(IntArrayList(0))
-                cameras.add(scene)
+                addToScene(scene)
                 callback(null)
             }
             is LightComponent -> {
                 if (supportsLight(scene)) {
-                    nodes.add(scene)
-                    children.add(IntArrayList(0))
-                    lights.add(scene)
+                    addToScene(scene)
                     callback(null)
                 } else callback(warnUnsupportedType(scene))
             }
@@ -902,7 +933,7 @@ class GLTFWriter private constructor(private val json: ByteArrayOutputStream) :
     }
 
     fun write(scene: Saveable, dst: FileReference, callback: UnitCallback) {
-        defineSceneHierarchy(scene) { err ->
+        addToScene(scene) { err ->
             if (err == null) {
                 writeAll(dst)
                 callback.ok(Unit)
@@ -911,7 +942,7 @@ class GLTFWriter private constructor(private val json: ByteArrayOutputStream) :
     }
 
     fun write(scene: Saveable, callback: Callback<ByteArray>) {
-        defineSceneHierarchy(scene) { err ->
+        addToScene(scene) { err ->
             if (err == null) {
                 val bos = ByteArrayOutputStream()
                 writeAll(bos)
@@ -1062,14 +1093,14 @@ class GLTFWriter private constructor(private val json: ByteArrayOutputStream) :
     }
 
     private var dstParent: FileReference = InvalidRef
-    private fun writeAll(dst: FileReference) {
+    fun writeAll(dst: FileReference) {
         dstParent = dst.getParent()
         dst.outputStream().use { out ->
             writeAll(out)
         }
     }
 
-    private fun writeAll(dst: OutputStream) {
+    fun writeAll(dst: OutputStream) {
         writeObject {
             writeHeader()
             writeSceneIndex()
