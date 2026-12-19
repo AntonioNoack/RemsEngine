@@ -12,10 +12,12 @@ import me.anno.extensions.events.GameLoopStartEvent
 import me.anno.gpu.Cursor
 import me.anno.gpu.GFX
 import me.anno.gpu.GFXState
+import me.anno.gpu.GFXState.timeRendering
 import me.anno.gpu.OSWindow
 import me.anno.gpu.WindowManagement
 import me.anno.gpu.framebuffer.FBStack
 import me.anno.gpu.framebuffer.NullFramebuffer
+import me.anno.gpu.query.GPUClockNanos
 import me.anno.gpu.shader.renderer.Renderer
 import me.anno.input.ActionManager
 import me.anno.input.Input
@@ -73,8 +75,11 @@ abstract class EngineBase(
 
     abstract fun createUI()
 
+    private val updateTimer = GPUClockNanos()
     open fun onGameLoopStart() {
-        Systems.onUpdate()
+        timeRendering("OnUpdate", updateTimer) {
+            Systems.onUpdate()
+        }
     }
 
     open fun onGameLoopEnd() {}

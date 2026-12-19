@@ -354,7 +354,9 @@ object GFXState {
             // bind color, 0 = unbinding
             glFramebufferTexture2D(target, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, colorDstPointer, 0)
             // bind depth, 0 = unbinding
-            if (textureOrRenderbufferInv >= 0) glFramebufferTexture2D(target, attach, GL_TEXTURE_2D, textureOrRenderbufferInv, 0)
+            if (textureOrRenderbufferInv >= 0) glFramebufferTexture2D(
+                target, attach, GL_TEXTURE_2D, textureOrRenderbufferInv, 0
+            )
             else glFramebufferRenderbuffer(target, attach, GL_RENDERBUFFER, textureOrRenderbufferInv.inv())
             Framebuffer.drawBuffersN(1)
             tmp.checkIsComplete()
@@ -385,12 +387,30 @@ object GFXState {
         }
     }
 
+    /**
+     * time how long rendering takes
+     * */
     inline fun <R> timeRendering(name: String, timer: GPUClockNanos?, runRendering: () -> R): R {
         startTimeRendering(name, timer)
         return try {
             runRendering()
         } finally {
             stopTimeRendering(name, timer)
+        }
+    }
+
+    /**
+     * if something inside is conditional and frame-dependent,
+     * it would flicker, but this hides the records instead;
+     * other timers should still capture anything within this
+     * */
+    inline fun <R> discardRenderTimers(runRendering: () -> R): R {
+        val t0 = timeRecords.size
+        return try {
+            runRendering()
+        } finally {
+            val timeRecords = timeRecords
+            while (timeRecords.size > t0) timeRecords.removeLast()
         }
     }
 

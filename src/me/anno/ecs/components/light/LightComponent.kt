@@ -18,7 +18,7 @@ import me.anno.engine.ui.render.Renderers.rawAttributeRenderers
 import me.anno.gpu.DepthMode
 import me.anno.gpu.GFX
 import me.anno.gpu.GFXState
-import me.anno.gpu.GFXState.timeRendering
+import me.anno.gpu.GFXState.discardRenderTimers
 import me.anno.gpu.deferred.DeferredLayerType
 import me.anno.gpu.deferred.DeferredSettings
 import me.anno.gpu.framebuffer.CubemapFramebuffer
@@ -185,14 +185,16 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
         if (shadowMapCascades <= 0) return
         ensureShadowBuffers()
 
-        if (needsUpdate1) {
-            needsUpdate1 = false
-            updateShadowMaps(-1)
-        } else {
-            val numCascades = shadowMapCascades
-            for (cascadeIndex in 0 until numCascades) {
-                if (needsAutoUpdate(cascadeIndex, numCascades)) {
-                    updateShadowMaps(cascadeIndex)
+        discardRenderTimers {
+            if (needsUpdate1) {
+                needsUpdate1 = false
+                updateShadowMaps(-1)
+            } else {
+                val numCascades = shadowMapCascades
+                for (cascadeIndex in 0 until numCascades) {
+                    if (needsAutoUpdate(cascadeIndex, numCascades)) {
+                        updateShadowMaps(cascadeIndex)
+                    }
                 }
             }
         }
@@ -230,25 +232,23 @@ abstract class LightComponent(val lightType: LightType) : LightComponentBase(), 
         // only fill pipeline once? probably better...
         val tmpPos = JomlPools.vec3d.create().set(position)
         val root = rootOverride ?: entity.getRoot(Entity::class)
-        timeRendering(className, timer) {
-            GFXState.depthMode.use(pipeline.defaultStage.depthMode) {
-                GFXState.ditherMode.use(ditherMode) {
-                    if (cascadeIndex < 0) {
-                        // render all sides
-                        result.draw(renderer) { cascadeIndex ->
-                            renderCascade(
-                                pipeline, root, position, tmpPos, cascadeIndex,
-                                rotation, direction, drawTransform, resolution, result
-                            )
-                        }
-                    } else {
-                        // render just one side
-                        result.draw(renderer, cascadeIndex) {
-                            renderCascade(
-                                pipeline, root, position, tmpPos, cascadeIndex,
-                                rotation, direction, drawTransform, resolution, result
-                            )
-                        }
+        GFXState.depthMode.use(pipeline.defaultStage.depthMode) {
+            GFXState.ditherMode.use(ditherMode) {
+                if (cascadeIndex < 0) {
+                    // render all sides
+                    result.draw(renderer) { cascadeIndex ->
+                        renderCascade(
+                            pipeline, root, position, tmpPos, cascadeIndex,
+                            rotation, direction, drawTransform, resolution, result
+                        )
+                    }
+                } else {
+                    // render just one side
+                    result.draw(renderer, cascadeIndex) {
+                        renderCascade(
+                            pipeline, root, position, tmpPos, cascadeIndex,
+                            rotation, direction, drawTransform, resolution, result
+                        )
                     }
                 }
             }
