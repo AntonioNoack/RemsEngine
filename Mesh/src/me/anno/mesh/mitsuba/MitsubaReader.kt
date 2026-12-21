@@ -9,7 +9,7 @@ import me.anno.ecs.prefab.PrefabReadable
 import me.anno.ecs.prefab.change.Path
 import me.anno.gpu.CullMode
 import me.anno.io.Streams.read0String
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readLE32F
 import me.anno.io.Streams.readLE64
@@ -62,8 +62,8 @@ object MitsubaReader {
 
         file.mark(length.toInt())
 
-        if (file.readLE16() != 0x041c) throw IOException("Missing MAGIC")
-        val version = file.readLE16()
+        if (file.readLE16U() != 0x041c) throw IOException("Missing MAGIC")
+        val version = file.readLE16U()
         if (version !in 3..4) throw IOException("Unknown version $version")
 
         file.skipN(length - 8) // 4 bytes were already read, 4 bytes for mesh count

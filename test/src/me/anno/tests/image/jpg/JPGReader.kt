@@ -2,7 +2,7 @@ package me.anno.tests.image.jpg
 
 import me.anno.image.raw.ByteImage
 import me.anno.image.raw.ByteImageFormat
-import me.anno.io.Streams.readBE16
+import me.anno.io.Streams.readBE16U
 import me.anno.io.Streams.skipN
 import me.anno.io.files.FileReference
 import me.anno.io.files.SignatureCache
@@ -377,13 +377,13 @@ class JPGReader {
         }
         progressive = (m == 0xc2)
         // process frame header
-        val lf = input.readBE16()
+        val lf = input.readBE16U()
         if (lf < 11) throw IOException("bad SOF len")
         val p = input.read()
         if (p != 8) throw IOException("only 8-bit jpeg is supported")
-        imgY = input.readBE16()
+        imgY = input.readBE16U()
         if (imgY == 0) throw IOException("no header height")
-        imgX = input.readBE16()
+        imgX = input.readBE16U()
         if (imgX == 0) throw IOException("no header width")
         val c = input.read()
         if (c != 1 && c != 3 && c != 4) throw IOException("bad component count")
@@ -488,12 +488,12 @@ class JPGReader {
         when (m) {
             MARKER_NONE -> throw IllegalArgumentException("No marker")
             0xdd -> { // dri, specify restart interval
-                if (input.readBE16() != 4) throw IOException("bad DRI len")
-                restartInterval = input.readBE16()
+                if (input.readBE16U() != 4) throw IOException("bad DRI len")
+                restartInterval = input.readBE16U()
                 return true
             }
             0xdb -> { // dqt, define quantization table
-                var l = input.readBE16() - 2
+                var l = input.readBE16U() - 2
                 while (l > 0) {
                     val q = input.read()
                     val p = q shr 4
@@ -504,7 +504,7 @@ class JPGReader {
                     val table = deq[t]
                     if (sixteen) {
                         for (i in 0 until 64) {
-                            table[zigzag[i].toInt()] = input.readBE16()
+                            table[zigzag[i].toInt()] = input.readBE16U()
                         }
                     } else {
                         for (i in 0 until 64) {
@@ -516,7 +516,7 @@ class JPGReader {
                 return l == 0
             }
             0xc4 -> { // dht, define huffman table
-                var l = input.readBE16() - 2
+                var l = input.readBE16U() - 2
                 val sizes = IntArray(16)
                 while (l > 0) {
                     val q = input.read()
@@ -543,7 +543,7 @@ class JPGReader {
                 return l == 0
             }
             in 0xe0..0xef, 0xfe -> { // check for comment block or APP blocks
-                var l = input.readBE16()
+                var l = input.readBE16U()
                 if (l < 2) {
                     if (m == 0xfe) throw IOException("bad COM len")
                     else throw IOException("bad APP len")
@@ -566,8 +566,8 @@ class JPGReader {
                     l -= 6
                     if (ok) {
                         input.read() // version
-                        input.readBE16() // flags 0
-                        input.readBE16() // flags 1
+                        input.readBE16U() // flags 0
+                        input.readBE16U() // flags 1
                         app14ColorTransform = input.read() // color transform
                         l -= 6
                     }
@@ -601,8 +601,8 @@ class JPGReader {
                     }
                 }
             } else if (m == 0xdc) {
-                val ld = input.readBE16()
-                val nl = input.readBE16()
+                val ld = input.readBE16U()
+                val nl = input.readBE16U()
                 if (ld != 4) throw IOException("bad DNL")
                 if (nl != imgY) throw IOException("bad DNL height")
             } else {
@@ -635,7 +635,7 @@ class JPGReader {
     }
 
     fun processScanHeader(input: InputStream) {
-        val ls = input.readBE16()
+        val ls = input.readBE16U()
         scanN = input.read()
         if (scanN < 1 || scanN > 4 || scanN > imgN)
             throw IOException("bad SOS comp count")

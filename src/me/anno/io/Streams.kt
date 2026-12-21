@@ -208,7 +208,7 @@ object Streams {
     // half precision floats might be added in the future (on request maybe)
 
     @JvmStatic
-    fun InputStream.readBE16(default: Int = 0): Int {
+    fun InputStream.readBE16U(default: Int = 0): Int {
         val a = read()
         val b = read()
         if (a or b < 0) return default
@@ -216,7 +216,7 @@ object Streams {
     }
 
     @JvmStatic
-    fun InputStream.readLE16(default: Int = 0): Int {
+    fun InputStream.readLE16U(default: Int = 0): Int {
         val a = read()
         val b = read()
         if (a or b < 0) return default

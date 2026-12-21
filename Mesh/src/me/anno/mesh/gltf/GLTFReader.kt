@@ -14,7 +14,7 @@ import me.anno.gpu.pipeline.PipelineStage
 import me.anno.gpu.texture.Clamping
 import me.anno.gpu.texture.Filtering
 import me.anno.graph.hdb.ByteSlice
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readLE32F
 import me.anno.io.base64.Base64
@@ -850,8 +850,8 @@ class GLTFReader(val src: FileReference) {
             val size = accessor.count * numComponents
             when (accessor.componentType) {
                 GL_UNSIGNED_INT -> IntArray(size) { stream.readLE32() }
-                GL_SHORT -> IntArray(size) { stream.readLE16().shl(16).shr(16) }
-                GL_UNSIGNED_SHORT -> IntArray(size) { stream.readLE16() }
+                GL_SHORT -> IntArray(size) { stream.readLE16U().shl(16).shr(16) }
+                GL_UNSIGNED_SHORT -> IntArray(size) { stream.readLE16U() }
                 GL_BYTE -> IntArray(size) { stream.read().shl(24).shr(24) }
                 GL_UNSIGNED_BYTE -> IntArray(size) { stream.read() }
                 else -> {

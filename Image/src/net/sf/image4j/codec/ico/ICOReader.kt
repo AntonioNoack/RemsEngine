@@ -3,7 +3,7 @@ package net.sf.image4j.codec.ico
 import me.anno.image.Image
 import me.anno.image.raw.IntImage
 import me.anno.io.Streams.readBE32
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readNBytes2
 import me.anno.io.binary.ByteArrayIO.writeBE32
@@ -155,13 +155,13 @@ object ICOReader {
         val input1 = CountingInputStream(input0)
 
         // Reserved 2 bytes = 0
-        input1.readLE16()
+        input1.readLE16U()
 
         // Type 2 bytes = 1
-        input1.readLE16()
+        input1.readLE16U()
 
         // Count, 2 byte: number of icons in this file
-        val sCount = input1.readLE16()
+        val sCount = input1.readLE16U()
 
         // Entries Count * 16 list of icons
         // images list of bitmap structures in BMP/PNG format
@@ -189,13 +189,13 @@ object ICOReader {
     private fun findBestLayer(input1: CountingInputStream, targetSize: Int): Any {
 
         // Reserved 2 byte =0
-        input1.readLE16()
+        input1.readLE16U()
 
         // Type 2 byte =1
-        input1.readLE16()
+        input1.readLE16U()
 
         // Count, 2 byte: number of icons in this file
-        val sCount = input1.readLE16()
+        val sCount = input1.readLE16U()
         var bestDist = 0
         var bestLayer: IconEntry? = null
         for (i in 0 until sCount) {

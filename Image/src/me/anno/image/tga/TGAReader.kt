@@ -2,8 +2,8 @@ package me.anno.image.tga
 
 import me.anno.image.raw.ByteImage
 import me.anno.image.raw.ByteImageFormat
-import me.anno.io.Streams.readBE16
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readBE16U
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readNBytes2
 import me.anno.io.Streams.skipN
 import me.anno.utils.Color.argb
@@ -41,8 +41,8 @@ object TGAReader {
     @JvmStatic
     fun findSize(input: InputStream): Vector2i {
         input.skipN(12)
-        val width = input.readLE16()
-        val height = input.readLE16()
+        val width = input.readLE16U()
+        val height = input.readLE16U()
         return Vector2i(width, height)
     }
 
@@ -75,23 +75,23 @@ object TGAReader {
         // Read Color Map Specification (5 bytes)
         // Index of first color map entry (if we want to use it, uncomment and remove extra read.)
         // short cMapStart = flipEndian(dis.readShort());
-        input.readLE16()
+        input.readLE16U()
         // number of entries in the color map
-        val colorMapSize = input.readLE16()
+        val colorMapSize = input.readLE16U()
         // number of bits per color map entry
         val cMapDepth = input.read()
 
         // Read Image Specification (10 bytes)
         // horizontal coordinate of lower left corner of image. (if we want to use it, uncomment and remove extra read.)
         // int xOffset = flipEndian(dis.readShort());
-        input.readLE16()
+        input.readLE16U()
         // vertical coordinate of lower left corner of image. (if we want to use it, uncomment and remove extra read.)
         // int yOffset = flipEndian(dis.readShort());
-        input.readLE16()
+        input.readLE16U()
         // width of image - in pixels
-        val width = input.readLE16()
+        val width = input.readLE16U()
         // height of image - in pixels
-        val height = input.readLE16()
+        val height = input.readLE16U()
         // bits per pixel in image.
         val pixelDepth = input.read()
         val imageDescriptor = input.read()
@@ -293,7 +293,7 @@ object TGAReader {
                     }
                     if (dl == 4) {
                         for (j in 0 until width) {
-                            val index = dis.readLE16()
+                            val index = dis.readLE16U()
                             val entry = cMapEntries[index]
                             rawData[rawDataIndex++] = (entry shr 16).toByte()
                             rawData[rawDataIndex++] = (entry shr 8).toByte()
@@ -302,7 +302,7 @@ object TGAReader {
                         }
                     } else {
                         for (j in 0 until width) {
-                            val index = dis.readLE16()
+                            val index = dis.readLE16U()
                             val entry = cMapEntries[index]
                             rawData[rawDataIndex++] = (entry shr 16).toByte()
                             rawData[rawDataIndex++] = (entry shr 8).toByte()
@@ -486,7 +486,7 @@ object TGAReader {
                             // It's an RLE packed block - use the following 1 pixel for the next <count> pixels
                             count -= 0x80
                             x += count
-                            val v = dis.readBE16()
+                            val v = dis.readBE16U()
                             val r = (((v ushr 1) and 31) * 255 / 31).toByte()
                             val g = (((v ushr 6) and 31) * 255 / 31).toByte()
                             val b = (((v ushr 11) and 31) * 255 / 31).toByte()
@@ -499,7 +499,7 @@ object TGAReader {
                             // It's not RLE packed, but the next <count> pixels are raw.
                             x += count
                             while (count-- >= 0) {
-                                val v = dis.readBE16()
+                                val v = dis.readBE16U()
                                 val r = (((v ushr 1) and 31) * 255 / 31).toByte()
                                 val g = (((v ushr 6) and 31) * 255 / 31).toByte()
                                 val b = (((v ushr 11) and 31) * 255 / 31).toByte()

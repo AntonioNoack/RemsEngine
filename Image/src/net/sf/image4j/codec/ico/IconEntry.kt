@@ -1,6 +1,6 @@
 package net.sf.image4j.codec.ico
 
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import java.io.InputStream
 
@@ -44,12 +44,12 @@ class IconEntry(input: InputStream) {
     /**
      * Number of planes, which should always be 1.
      */
-    val planes = input.readLE16()
+    val planes = input.readLE16U()
 
     /**
      * Colour depth in bits per pixel.
      */
-    val bitCount = input.readLE16()
+    val bitCount = input.readLE16U()
 
     /**
      * Size of ICO data, which should be the size of (InfoHeader + AND bitmap + XOR bitmap).

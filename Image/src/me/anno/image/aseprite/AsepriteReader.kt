@@ -3,7 +3,7 @@ package me.anno.image.aseprite
 import me.anno.image.ArrayImage
 import me.anno.image.aseprite.AsepriteToImage.createImages
 import me.anno.image.raw.IntImage
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readNBytes2
 import me.anno.io.Streams.skipN
@@ -54,13 +54,13 @@ object AsepriteReader {
     @JvmStatic
     fun findSize(input: InputStream): Any {
         /*val fileSize =*/ input.readLE32()
-        val magic = input.readLE16()
+        val magic = input.readLE16U()
         if (magic != HEADER_MAGIC) {
             return IOException("Invalid Aseprite magic (expected 0xA5E0).")
         }
-        /*val frames =*/ input.readLE16()
-        val width = input.readLE16()
-        val height = input.readLE16()
+        /*val frames =*/ input.readLE16U()
+        val width = input.readLE16U()
+        val height = input.readLE16U()
         if (width < 1 || height < 1) {
             return IOException("Invalid image dimensions")
         }
@@ -122,27 +122,27 @@ object AsepriteReader {
 
     private fun readHeader(input: InputStream): AseHeader {
         val fileSize = input.readLE32().toLong().and(0xffffffffL)
-        val magic = input.readLE16()
+        val magic = input.readLE16U()
         if (magic != HEADER_MAGIC) throw IOException("Invalid Aseprite file magic: $magic")
-        val frames = input.readLE16().and(0xffff)
-        val width = input.readLE16().and(0xffff)
-        val height = input.readLE16().and(0xffff)
-        val colorDepth = input.readLE16().and(0xffff)
+        val frames = input.readLE16U().and(0xffff)
+        val width = input.readLE16U().and(0xffff)
+        val height = input.readLE16U().and(0xffff)
+        val colorDepth = input.readLE16U().and(0xffff)
         val flags = input.readLE32()
-        val speed = input.readLE16().and(0xffff)
+        val speed = input.readLE16U().and(0xffff)
         // two DWORDs reserved
         input.readLE32()
         input.readLE32()
         val transparentIndex = input.read()
         // skip 3
         input.skipN(3)
-        val numColors = input.readLE16().and(0xffff)
+        val numColors = input.readLE16U().and(0xffff)
         val pixelWidth = input.read()
         val pixelHeight = input.read()
-        val gridX = input.readLE16().toShort()
-        val gridY = input.readLE16().toShort()
-        val gridWidth = input.readLE16().and(0xffff)
-        val gridHeight = input.readLE16().and(0xffff)
+        val gridX = input.readLE16U().toShort()
+        val gridY = input.readLE16U().toShort()
+        val gridWidth = input.readLE16U().and(0xffff)
+        val gridHeight = input.readLE16U().and(0xffff)
         // skip 84 bytes future
         input.skipN(84)
         return AseHeader(
@@ -157,10 +157,10 @@ object AsepriteReader {
 
     private fun readFrame(input: InputStream, sprite: AseSprite): Any {
         /*val frameBytes =*/ input.readLE32()//.toLong().and(0xffffffffL)
-        val frameMagic = input.readLE16()
+        val frameMagic = input.readLE16U()
         if (frameMagic != FRAME_MAGIC) return IOException("Invalid frame magic: $frameMagic")
-        val oldNumChunks = input.readLE16().and(0xffff)
-        val duration = input.readLE16().and(0xffff)
+        val oldNumChunks = input.readLE16U().and(0xffff)
+        val duration = input.readLE16U().and(0xffff)
         // skip 2 bytes
         input.skipN(2)
         val newNumChunks = input.readLE32()
@@ -170,7 +170,7 @@ object AsepriteReader {
         // Each chunk
         repeat(numChunks) {
             val chunkSize = input.readLE32().toLong().and(0xffffffffL)
-            val chunkType = input.readLE16().and(0xffff)
+            val chunkType = input.readLE16U().and(0xffff)
             val chunkPayloadSize = (chunkSize - 6).toInt()
             when (chunkType) {
                 CHUNK_LAYER -> {
@@ -227,13 +227,13 @@ object AsepriteReader {
     }
 
     private fun parseLayerChunk(input: InputStream, headerFlags: Int): AseLayer {
-        val flags = input.readLE16().and(0xffff)
-        val layerType = input.readLE16().and(0xffff)
-        val childLevel = input.readLE16().and(0xffff)
+        val flags = input.readLE16U().and(0xffff)
+        val layerType = input.readLE16U().and(0xffff)
+        val childLevel = input.readLE16U().and(0xffff)
         // default width/height (ignored)
-        input.readLE16()
-        input.readLE16()
-        val blendMode = input.readLE16().and(0xffff)
+        input.readLE16U()
+        input.readLE16U()
+        val blendMode = input.readLE16U().and(0xffff)
         val opacity = input.read() /* single byte */
         // skip 3
         input.skipN(3)
@@ -251,33 +251,33 @@ object AsepriteReader {
     }
 
     private fun parseCelChunk(input: InputStream, payloadSize: Int, header: AseHeader): AseCel {
-        val layerIndex = input.readLE16().and(0xffff)
-        val x = input.readLE16().toShort()
-        val y = input.readLE16().toShort()
+        val layerIndex = input.readLE16U().and(0xffff)
+        val x = input.readLE16U().toShort()
+        val y = input.readLE16U().toShort()
         val opacity = input.read()
-        val celType = input.readLE16().and(0xffff)
-        val zIndex = input.readLE16().toShort()
+        val celType = input.readLE16U().and(0xffff)
+        val zIndex = input.readLE16U().toShort()
         // 5 bytes reserved
         input.skipN(5)
 
         return when (celType) {
             0 -> {
                 // raw image data: read width/height and raw pixel bytes
-                val width = input.readLE16().and(0xffff)
-                val height = input.readLE16().and(0xffff)
+                val width = input.readLE16U().and(0xffff)
+                val height = input.readLE16U().and(0xffff)
                 assertEquals(32, header.colorDepth)
                 val image = readImage(width, height, input)
                 AseCel(layerIndex, x, y, opacity, celType, zIndex, image, -1, null)
             }
             1 -> {
                 // linked cel: frame position to link with
-                val framePosition = input.readLE16().and(0xffff)
+                val framePosition = input.readLE16U().and(0xffff)
                 AseCel(layerIndex, x, y, opacity, celType, zIndex, null, framePosition, null)
             }
             2 -> {
                 // compressed image: width, height, then zlib compressed pixel stream
-                val width = input.readLE16().and(0xffff)
-                val height = input.readLE16().and(0xffff)
+                val width = input.readLE16U().and(0xffff)
+                val height = input.readLE16U().and(0xffff)
                 assertEquals(32, header.colorDepth)
                 // Remaining bytes in chunk correspond to compressed data. We don't know length easily here,
                 // but the chunk parsing loop ensured the chunk payload is exactly payloadSize bytes for this chunk.
@@ -313,9 +313,9 @@ object AsepriteReader {
             }
             3 -> {
                 // compressed tilemap
-                val tileW = input.readLE16().and(0xffff)
-                val tileH = input.readLE16().and(0xffff)
-                val bitsPerTile = input.readLE16().and(0xffff)
+                val tileW = input.readLE16U().and(0xffff)
+                val tileH = input.readLE16U().and(0xffff)
+                val bitsPerTile = input.readLE16U().and(0xffff)
                 val bitmaskTileId = input.readLE32()
                 val bitmaskXflip = input.readLE32()
                 val bitmaskYflip = input.readLE32()
@@ -358,15 +358,15 @@ object AsepriteReader {
     }
 
     private fun parseTagsChunk(input: InputStream): List<AseTag> {
-        val numTags = input.readLE16().and(0xffff)
+        val numTags = input.readLE16U().and(0xffff)
         // skip 8 reserved
         input.skipN(8)
         val tags = mutableListOf<AseTag>()
         for (i in 0 until numTags) {
-            val fromFrame = input.readLE16().and(0xffff)
-            val toFrame = input.readLE16().and(0xffff)
+            val fromFrame = input.readLE16U().and(0xffff)
+            val toFrame = input.readLE16U().and(0xffff)
             val dir = input.read()
-            val repeat = input.readLE16().and(0xffff)
+            val repeat = input.readLE16U().and(0xffff)
             input.skipN(6) // reserved
             val rgb = ByteArray(3)
             input.read(rgb)
@@ -390,7 +390,7 @@ object AsepriteReader {
         input.skipN(8)
         val entries = IntToObjectHashMap<AsePaletteEntry>()
         for (i in from..to) {
-            val flags = input.readLE16().and(0xffff)
+            val flags = input.readLE16U().and(0xffff)
             val r = input.read()
             val g = input.read()
             val b = input.read()
@@ -462,9 +462,9 @@ object AsepriteReader {
         val tilesetId = input.readLE32().toLong().and(0xffffffffL)
         val flags = input.readLE32().toLong().and(0xffffffffL)
         val numTiles = input.readLE32()
-        val tileWidth = input.readLE16().and(0xffff)
-        val tileHeight = input.readLE16().and(0xffff)
-        val baseIndex = input.readLE16()
+        val tileWidth = input.readLE16U().and(0xffff)
+        val tileHeight = input.readLE16U().and(0xffff)
+        val baseIndex = input.readLE16U()
         input.skipN(14)
         val name = readString(input)
         var embedded: ByteArray? = null
@@ -481,7 +481,7 @@ object AsepriteReader {
     }
 
     private fun parseOldPaletteChunk(input: InputStream, type: Int): AsePalette {
-        val numPackets = input.readLE16().and(0xffff)
+        val numPackets = input.readLE16U().and(0xffff)
         val entries = IntToObjectHashMap<AsePaletteEntry>()
         var index = 0
         repeat(numPackets) {
@@ -511,7 +511,7 @@ object AsepriteReader {
     // -- Utility routines --
 
     private fun readString(input: InputStream): String {
-        val length = input.readLE16().and(0xffff)
+        val length = input.readLE16U().and(0xffff)
         if (length == 0) return ""
         val bytes = input.readNBytes2(length, false) ?: return ""
         return bytes.decodeToString()

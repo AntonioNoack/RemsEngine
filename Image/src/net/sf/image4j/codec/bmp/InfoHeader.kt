@@ -1,6 +1,6 @@
 package net.sf.image4j.codec.bmp
 
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.skipN
 import java.io.InputStream
@@ -37,8 +37,8 @@ class InfoHeader {
     constructor(input: InputStream) {
         width = input.readLE32()
         height = input.readLE32()
-        /*planes = */input.readLE16()
-        bitCount = input.readLE16()
+        /*planes = */input.readLE16U()
+        bitCount = input.readLE16U()
         compression = input.readLE32()
         input.skipN(20)
         // imageSize = input.readLE32()

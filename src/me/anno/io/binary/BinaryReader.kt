@@ -1,6 +1,6 @@
 package me.anno.io.binary
 
-import me.anno.io.Streams.readBE16
+import me.anno.io.Streams.readBE16U
 import me.anno.io.Streams.readBE32
 import me.anno.io.Streams.readBE32F
 import me.anno.io.Streams.readBE64
@@ -118,9 +118,9 @@ class BinaryReader(val input: InputStream, workspace: FileReference) : BaseReade
     }
 
     private fun readBooleanArray() = BooleanArray(input.readBE32()) { input.read() > 0 }
-    private fun readCharArray() = CharArray(input.readBE32()) { input.readBE16().toChar() }
+    private fun readCharArray() = CharArray(input.readBE32()) { input.readBE16U().toChar() }
     private fun readByteArray() = input.readNBytes2(input.readBE32(), true)
-    private fun readShortArray() = ShortArray(input.readBE32()) { input.readBE16().toShort() }
+    private fun readShortArray() = ShortArray(input.readBE32()) { input.readBE16U().toShort() }
     private fun readIntArray() = IntArray(input.readBE32()) { input.readBE32() }
     private fun readLongArray() = LongArray(input.readBE32()) { input.readBE64() }
     private fun readFloatArray() = FloatArray(input.readBE32()) { input.readBE32F() }
@@ -351,13 +351,13 @@ class BinaryReader(val input: InputStream, workspace: FileReference) : BaseReade
             readers[OBJECT_ARRAY_2D] = { readList2D { readObjectOrNull() } }
             readers[OBJECTS_HOMOGENOUS_ARRAY] = { readHomogeneousList() }
             registerReader2(SimpleType.BYTE, { input.read().toByte() }) { readByteArray() }
-            registerReader2(SimpleType.SHORT, { input.readBE16().toShort() }) { readShortArray() }
+            registerReader2(SimpleType.SHORT, { input.readBE16U().toShort() }) { readShortArray() }
             registerReader2(SimpleType.INT, { input.readBE32() }) { readIntArray() }
             registerReader2(SimpleType.LONG, { input.readBE64() }) { readLongArray() }
             registerReader2(SimpleType.FLOAT, { input.readBE32F() }) { readFloatArray() }
             registerReader2(SimpleType.DOUBLE, { input.readBE64F() }) { readDoubleArray() }
             registerReader2(SimpleType.BOOLEAN, { input.read() > 0 }) { readBooleanArray() }
-            registerReader2(SimpleType.CHAR, { input.readBE16().toChar() }) { readCharArray() }
+            registerReader2(SimpleType.CHAR, { input.readBE16U().toChar() }) { readCharArray() }
             registerReader(SimpleType.STRING) { readEfficientString() }
             registerReader(SimpleType.REFERENCE) { readFile() }
             registerReader(SimpleType.VECTOR2F) { readVector2f() }

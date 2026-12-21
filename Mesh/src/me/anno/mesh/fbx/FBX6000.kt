@@ -4,7 +4,7 @@ import me.anno.ecs.components.mesh.Mesh
 import me.anno.ecs.prefab.Prefab
 import me.anno.ecs.prefab.change.Path
 import me.anno.io.Streams.consumeMagic
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readLE64
 import me.anno.io.Streams.readLE64F
@@ -66,7 +66,7 @@ object FBX6000 {
                 'R'.code -> stream.readNBytes2(stream.readLE32(), true)!!
                 'C'.code -> stream.read().toChar()
                 'L'.code -> stream.readLE64()
-                'Y'.code -> stream.readLE16() // ??
+                'Y'.code -> stream.readLE16U() // ??
                 else -> throw IOException("Unknown code ${code.toChar()}")
             }
         }

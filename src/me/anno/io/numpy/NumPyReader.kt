@@ -1,11 +1,11 @@
 package me.anno.io.numpy
 
-import me.anno.io.Streams.readBE16
+import me.anno.io.Streams.readBE16U
 import me.anno.io.Streams.readBE32
 import me.anno.io.Streams.readBE32F
 import me.anno.io.Streams.readBE64
 import me.anno.io.Streams.readBE64F
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import me.anno.io.Streams.readLE32F
 import me.anno.io.Streams.readLE64
@@ -52,7 +52,7 @@ object NumPyReader {
 
         val major = data.read()
         /*val minor =*/ data.read()
-        val headerLen = if (major >= 2) data.readLE32() else data.readLE16()
+        val headerLen = if (major >= 2) data.readLE32() else data.readLE16U()
         val header = data.readNBytes2(headerLen, true)!!.decodeToString().trim()
         if (!header.startsWith("{") || !header.endsWith("}")) {
             return IOException("Header broken $header")
@@ -93,8 +93,8 @@ object NumPyReader {
             else DoubleArray(doubleSize) { data.readBE64F() }
             // integers
             "i1", "u1" -> data.readNBytes2(totalSize, true)!!
-            "i2", "u2" -> if (littleEndian) ShortArray(totalSize) { data.readLE16().toShort() }
-            else ShortArray(totalSize) { data.readBE16().toShort() }
+            "i2", "u2" -> if (littleEndian) ShortArray(totalSize) { data.readLE16U().toShort() }
+            else ShortArray(totalSize) { data.readBE16U().toShort() }
             "i4", "u4" -> if (littleEndian) IntArray(totalSize) { data.readLE32() }
             else IntArray(totalSize) { data.readBE32() }
             "i8", "u8" -> LongArray(totalSize) { if (littleEndian) data.readLE64() else data.readBE64() }

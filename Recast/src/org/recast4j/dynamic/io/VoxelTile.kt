@@ -17,9 +17,9 @@ freely, subject to the following restrictions:
 */
 package org.recast4j.dynamic.io
 
-import me.anno.io.Streams.readBE16
+import me.anno.io.Streams.readBE16U
 import me.anno.io.Streams.readBE32
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32
 import org.joml.AABBf
 import org.recast4j.dynamic.io.ByteUtils.putInt
@@ -78,7 +78,7 @@ class VoxelTile {
         val stream = ByteArrayInputStream(spanData)
         for (fieldIndex in 0 until width * depth) {
             var prev: Span? = null
-            val spanCount = stream.readBE16()
+            val spanCount = stream.readBE16U()
             repeat(spanCount) {
                 val span = Span()
                 span.min = stream.readBE32()
@@ -100,7 +100,7 @@ class VoxelTile {
         val stream = ByteArrayInputStream(spanData)
         for (fieldIndex in 0 until width * depth) {
             var prev: Span? = null
-            val spanCount = stream.readLE16()
+            val spanCount = stream.readLE16U()
             repeat(spanCount) {
                 val span = Span()
                 span.min = stream.readLE32()

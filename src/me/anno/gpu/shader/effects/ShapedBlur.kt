@@ -14,7 +14,7 @@ import me.anno.gpu.texture.Clamping
 import me.anno.gpu.texture.Filtering
 import me.anno.gpu.texture.ITexture2D
 import me.anno.io.Streams.read0String
-import me.anno.io.Streams.readLE16
+import me.anno.io.Streams.readLE16U
 import me.anno.io.Streams.readLE32F
 import me.anno.io.Streams.readNBytes2
 import me.anno.maths.Maths.TAUf
@@ -47,13 +47,13 @@ object ShapedBlur {
         while (true) {
             val name = input.read0String()
             if (name.isEmpty()) break
-            val data = input.readNBytes2(input.readLE16(), true)
+            val data = input.readNBytes2(input.readLE16U(), true)
             result[name] = lazy { decompress(ByteArrayInputStream(data)) }
         }
         while (true) {
             val name = input.read0String()
             if (name.isEmpty()) break
-            val data = input.readNBytes2(input.readLE16(), true)
+            val data = input.readNBytes2(input.readLE16U(), true)
             result[name] = lazy { decompressGaussian(ByteArrayInputStream(data)) }
         }
         return result
