@@ -3,6 +3,7 @@ package me.anno.gpu
 import me.anno.Build
 import me.anno.ecs.components.mesh.utils.MeshInstanceData
 import me.anno.ecs.components.mesh.utils.MeshVertexData
+import me.anno.fonts.FontManager
 import me.anno.fonts.FontManager.textAtlasCache
 import me.anno.gpu.GFX.INVALID_POINTER
 import me.anno.gpu.GPUTasks.gpuTasks
@@ -79,6 +80,7 @@ object GFXState {
         GPUBuffer.invalidateBinding()
         GFXContext.invalidateState()
         BufferState.invalidateBinding()
+        FontManager.clearTextureCaches()
         vao = glCreateVertexArrays()
         numActiveTimers = 0
         bindVAO()

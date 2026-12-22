@@ -48,7 +48,9 @@ object CanvasAtlasCache {
 
     private fun clearIfSessionMismatched() {
         val texture = atlas.texture
-        if (texture.session != GFXState.session || !isPointerValid(texture.pointer)) {
+        if (texture.session != GFXState.session ||
+            !isPointerValid(texture.pointer)
+        ) {
             textureCache.clear()
             frameCache.clear()
             texture.reset()

@@ -547,7 +547,7 @@ open class Canvas {
 
         GFX.loadTexturesSync.push(true)
 
-        fontImpl.fillGlyphLayout(font, text, CanvasTextDrawHelper, relativeWidthLimit, maxNumLines)
+        fontImpl.fillGlyphLayout(font, text, drawHelper, relativeWidthLimit, maxNumLines)
         drawHelper.clear()
 
         GFX.loadTexturesSync.pop()

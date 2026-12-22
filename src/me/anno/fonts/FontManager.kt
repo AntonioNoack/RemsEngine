@@ -29,6 +29,13 @@ object FontManager {
     private const val textureTimeoutMillis = 10_000L
     private const val textSizeTimeoutMillis = 100_000L
 
+    fun clearTextureCaches() {
+        textAtlasCache.clear()
+        textTextureCache.clear()
+        charTextureCache.clear()
+        // textSizeCache is not a texture cache
+    }
+
     val fontSet by lazy {
         queryInstalledFonts().toSortedSet()
     }
@@ -65,7 +72,7 @@ object FontManager {
     fun getTexture(
         font: Font, text: String,
         widthLimit: Int, heightLimit: Int,
-        timeoutMillis: Long
+        timeoutMillis: Long,
     ): Promise<ITexture2D> {
         val wl = if (widthLimit < 0) GFX.maxTextureSize else min(widthLimit, GFX.maxTextureSize)
         val hl = if (heightLimit < 0) GFX.maxTextureSize else min(heightLimit, GFX.maxTextureSize)

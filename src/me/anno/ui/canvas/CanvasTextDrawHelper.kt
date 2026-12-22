@@ -111,7 +111,9 @@ object CanvasTextDrawHelper : IGlyphLayout() {
                 canvas.pushText(bounds, x, y, w, h)
             } else {
                 canvas.custom {
-                    // big text?? todo can we draw properly?
+                    // happens on too big text;
+                    // todo we should still use the same shader, just with different data,
+                    //  e.g. this has no proper background-color mixing, and text has alpha=0
                     texture.bind(0, Filtering.TRULY_NEAREST, Clamping.CLAMP_TO_BORDER)
                     canvas.drawTexture(x, y, w, h, texture, false, color)
                 }
