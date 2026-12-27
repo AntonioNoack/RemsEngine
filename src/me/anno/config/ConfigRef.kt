@@ -9,7 +9,10 @@ import kotlin.reflect.KProperty
  * */
 class ConfigRef<V>(val key: String, val default: V) {
 
-    operator fun getValue(thisRef: Any?, property: KProperty<*>): V {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): V = get()
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: V) = set(value)
+
+    fun get(): V {
         val default = default
         @Suppress("UNCHECKED_CAST")
         return when (default) {
@@ -25,7 +28,7 @@ class ConfigRef<V>(val key: String, val default: V) {
         } as V
     }
 
-    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: V) {
+    fun set(value: V) {
         DefaultConfig[key] = value
     }
 }
