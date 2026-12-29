@@ -1,13 +1,11 @@
 package me.anno.ecs.components.mesh.spline
 
 import me.anno.ecs.EntityQuery.getComponent
-import me.anno.ecs.Transform
 import me.anno.ecs.annotations.Docs
 import me.anno.ecs.annotations.Range
-import me.anno.ecs.components.mesh.IMesh
 import me.anno.ecs.components.mesh.MeshCache
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshSpawner
-import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.components.mesh.material.MaterialCache
 import me.anno.ecs.components.mesh.spline.Splines.generateSplinePoints
 import me.anno.gpu.pipeline.Pipeline
@@ -86,7 +84,7 @@ class SplineSpawner : MeshSpawner() {
         return dt / length
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
 
         val entity = entity ?: return
         val material = MaterialCache.getEntry(materialOverride)
@@ -151,7 +149,7 @@ class SplineSpawner : MeshSpawner() {
             }
 
             // showDebugPoint(DebugPoint(p0, -1, 0f))
-            if (callback(mesh, material, transform)) break
+            if (callback.call(mesh, material, transform)) break
         }
     }
 

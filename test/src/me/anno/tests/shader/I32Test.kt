@@ -3,9 +3,8 @@ package me.anno.tests.shader
 import me.anno.Time
 import me.anno.ecs.Entity
 import me.anno.ecs.Transform
-import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshSpawner
-import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.components.mesh.material.Material.Companion.defaultMaterial
 import me.anno.ecs.components.mesh.utils.MeshInstanceData
 import me.anno.engine.ui.render.SceneView.Companion.testSceneWithUI
@@ -76,11 +75,11 @@ fun main() {
             globalAABB.set(dstUnion)
         }
 
-        override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+        override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
             for (i in 0 until count) {
                 val tr = getTransform(i)
                 tr.setLocalPosition(0.0, 0.0, i * space)
-                if (callback(mesh, material, tr)) break
+                if (callback.call(mesh, material, tr)) break
             }
         }
 

@@ -1,10 +1,8 @@
 package me.anno.ecs.components.text
 
-import me.anno.ecs.Transform
 import me.anno.ecs.annotations.Type
-import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshSpawner
-import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.components.mesh.material.Material
 import me.anno.ecs.components.text.TextComponent.Companion.defaultFont
 import me.anno.ecs.prefab.PrefabSaveable
@@ -34,7 +32,7 @@ class SDFTextComponent(
     override var blockAlignmentX: AxisAlignment,
     override var blockAlignmentY: TextAlignmentY,
     override var lineAlignmentX: Float,
-    override var relativeWidthLimit: Float
+    override var relativeWidthLimit: Float,
 ) : MeshSpawner(), TextComponent {
 
     companion object {
@@ -153,7 +151,7 @@ class SDFTextComponent(
         return materials[i]
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
 
         var partIndex = 0
         val group = getOrCreateMeshGroup()
@@ -182,7 +180,7 @@ class SDFTextComponent(
                     .setLocalPosition(dx.toDouble(), dy.toDouble(), dz)
                     .setLocalScale(sx.toDouble(), sy.toDouble(), 1.0)
 
-                callback(mesh, material, transform)
+                callback.call(mesh, material, transform)
             } else if (texture is Texture2D && isFinalRendering) {
                 onMissingResource(className, offsetX0)
                 true // quit loop

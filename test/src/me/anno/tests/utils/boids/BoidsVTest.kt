@@ -1,8 +1,8 @@
 package me.anno.tests.utils.boids
 
 import me.anno.Time
-import me.anno.ecs.Transform
 import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.systems.OnUpdate
@@ -93,13 +93,13 @@ class BoidVTest(val m: Int, val n: Int) : MeshSpawner(), OnUpdate {
         newDir.add(posB).sub(posA)
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
         val mesh = birdMesh
         repeat(n) { i ->
             val transform = getTransform(i)
             transform.setLocalPosition(positions[i])
             transform.setLocalRotation(rotations[i])
-            if (callback(mesh, null, transform)) return
+            if (callback.call(mesh, null, transform)) return
         }
     }
 

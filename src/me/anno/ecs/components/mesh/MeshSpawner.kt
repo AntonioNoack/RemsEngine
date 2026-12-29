@@ -200,7 +200,7 @@ abstract class MeshSpawner : CollidingComponent(), Renderable {
      * iterates over each mesh, which is actively visible; caller shall call transform.validate() if he needs the transform;
      * will (probably) stop, if you return true
      * */
-    abstract fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean)
+    abstract fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback)
 
     /**
      * iterates over each mesh group, which is actively visible; caller shall call transform.validate();

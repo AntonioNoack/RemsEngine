@@ -1,15 +1,13 @@
 package me.anno.ecs.components.mesh.grid
 
 import me.anno.ecs.Entity
-import me.anno.ecs.Transform
 import me.anno.ecs.annotations.DebugAction
 import me.anno.ecs.annotations.Docs
-import me.anno.ecs.components.mesh.IMesh
 import me.anno.ecs.components.mesh.Mesh
 import me.anno.ecs.components.mesh.MeshCache
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshComponent
 import me.anno.ecs.components.mesh.MeshSpawner
-import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.systems.OnDrawGUI
 import me.anno.engine.ui.render.RenderState
 import me.anno.gpu.GFXState
@@ -158,7 +156,7 @@ class MeshGrid : MeshSpawner(), OnDrawGUI, DropPositionAdjuster {
         transform?.transformPosition(position)
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
         var i = 0
         val tmp = JomlPools.vec2d.create()
         for ((key, mesh) in grid) {
@@ -166,7 +164,7 @@ class MeshGrid : MeshSpawner(), OnDrawGUI, DropPositionAdjuster {
             val transform = getTransform(i++)
             getPosition(key, tmp)
             transform.setLocalPosition(tmp.x, 0.0, tmp.y)
-            callback(mesh, null, transform)
+            callback.call(mesh, null, transform)
         }
         JomlPools.vec2d.sub(1)
     }

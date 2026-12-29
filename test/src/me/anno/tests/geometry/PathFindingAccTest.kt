@@ -8,10 +8,9 @@ import me.anno.ecs.components.light.DirectionalLight
 import me.anno.ecs.components.light.LightSpawner
 import me.anno.ecs.components.light.PointLight
 import me.anno.ecs.components.light.sky.Skybox
-import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshComponentBase
 import me.anno.ecs.components.mesh.MeshSpawner
-import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.components.mesh.material.Material
 import me.anno.ecs.systems.Systems
 import me.anno.engine.ECSRegistry
@@ -227,15 +226,15 @@ fun main() {
         var count2 = 0
         val cubeMesh = Shapes.flatCube.scaled(0.4f).front
         val debugCubeSpawner = object : MeshSpawner() {
-            override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+            override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
                 for (index in 0 until count0) {
-                    if (callback(cubeMesh, mat0, getTransform(index))) return
+                    if (callback.call(cubeMesh, mat0, getTransform(index))) return
                 }
                 for (index in count0 until count1) {
-                    if (callback(cubeMesh, mat1, getTransform(index))) return
+                    if (callback.call(cubeMesh, mat1, getTransform(index))) return
                 }
                 for (index in count1 until count2) {
-                    if (callback(cubeMesh, mat2, getTransform(index))) return
+                    if (callback.call(cubeMesh, mat2, getTransform(index))) return
                 }
             }
         }

@@ -1,9 +1,9 @@
 package me.anno.ecs.components.mesh.unique
 
 import me.anno.ecs.Transform
-import me.anno.ecs.components.mesh.IMesh
 import me.anno.ecs.components.mesh.Mesh
 import me.anno.ecs.components.mesh.MeshAttributes.color0
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.ecs.components.mesh.unique.StaticMeshManager.Companion.attributes
 import me.anno.ecs.components.mesh.utils.MeshVertexData
@@ -181,7 +181,7 @@ class SMMMeshRenderer(material: MaterialBase) :
         return data to null
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
         // shall we implement this?
     }
 }

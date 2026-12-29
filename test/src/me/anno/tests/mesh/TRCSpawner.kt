@@ -2,12 +2,12 @@ package me.anno.tests.mesh
 
 import me.anno.ecs.Transform
 import me.anno.ecs.components.mesh.IMesh
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.engine.ECSRegistry
 import me.anno.engine.ui.render.SceneView.Companion.testSceneWithUI
 import me.anno.gpu.pipeline.Pipeline
-import me.anno.input.Input
 import me.anno.mesh.Shapes
 import me.anno.utils.Color.withAlpha
 import me.anno.utils.structures.arrays.FloatArrayList
@@ -34,9 +34,9 @@ fun main() {
     val mesh = Shapes.flatCube.front
     val spawner = object : MeshSpawner() {
 
-        override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+        override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
             for (tr in transforms) {
-                if (callback(mesh, null, tr)) break
+                if (callback.call(mesh, null, tr)) break
             }
         }
 

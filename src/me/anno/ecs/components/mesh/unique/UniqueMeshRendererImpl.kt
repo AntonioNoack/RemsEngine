@@ -1,8 +1,7 @@
 package me.anno.ecs.components.mesh.unique
 
-import me.anno.ecs.Transform
 import me.anno.ecs.components.mesh.IMesh
-import me.anno.ecs.components.mesh.material.MaterialBase
+import me.anno.ecs.components.mesh.MeshCallback
 import me.anno.ecs.components.mesh.utils.MeshVertexData
 import me.anno.engine.ui.render.Frustum
 import me.anno.gpu.buffer.CompactAttributeLayout
@@ -41,13 +40,13 @@ abstract class UniqueMeshRendererImpl<Key, Mesh2>(
      * defines what the world looks like for Raycasting,
      * and for AABBs
      * */
-    override fun forEachMesh(pipeline: Pipeline?, callback: (IMesh, MaterialBase?, Transform) -> Boolean) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
         var i = 0
         for ((key, entry) in umrVertexData.entries) {
             val transform = getTransform(i++)
             val material = getTransformAndMaterial(key, transform)
             val mesh = entry.mesh as? IMesh ?: continue
-            if (callback(mesh, material, transform)) break
+            if (callback.call(mesh, material, transform)) break
         }
     }
 
