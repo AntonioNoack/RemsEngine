@@ -4,7 +4,7 @@ import me.anno.ecs.EntityQuery.getComponent
 import me.anno.ecs.annotations.Docs
 import me.anno.ecs.annotations.Range
 import me.anno.ecs.components.mesh.MeshCache
-import me.anno.ecs.components.mesh.MeshCallback
+import me.anno.ecs.components.mesh.MeshSpawnerCallback
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.MaterialCache
 import me.anno.ecs.components.mesh.spline.Splines.generateSplinePoints
@@ -84,7 +84,7 @@ class SplineSpawner : MeshSpawner() {
         return dt / length
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshSpawnerCallback) {
 
         val entity = entity ?: return
         val material = MaterialCache.getEntry(materialOverride)

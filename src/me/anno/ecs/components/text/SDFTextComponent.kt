@@ -1,7 +1,7 @@
 package me.anno.ecs.components.text
 
 import me.anno.ecs.annotations.Type
-import me.anno.ecs.components.mesh.MeshCallback
+import me.anno.ecs.components.mesh.MeshSpawnerCallback
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.Material
 import me.anno.ecs.components.text.TextComponent.Companion.defaultFont
@@ -151,7 +151,7 @@ class SDFTextComponent(
         return materials[i]
     }
 
-    override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
+    override fun forEachMesh(pipeline: Pipeline?, callback: MeshSpawnerCallback) {
 
         var partIndex = 0
         val group = getOrCreateMeshGroup()

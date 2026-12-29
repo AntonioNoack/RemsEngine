@@ -2,7 +2,7 @@ package me.anno.tests.mesh
 
 import me.anno.ecs.Transform
 import me.anno.ecs.components.mesh.IMesh
-import me.anno.ecs.components.mesh.MeshCallback
+import me.anno.ecs.components.mesh.MeshSpawnerCallback
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.MaterialBase
 import me.anno.engine.ECSRegistry
@@ -34,7 +34,7 @@ fun main() {
     val mesh = Shapes.flatCube.front
     val spawner = object : MeshSpawner() {
 
-        override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
+        override fun forEachMesh(pipeline: Pipeline?, callback: MeshSpawnerCallback) {
             for (tr in transforms) {
                 if (callback.call(mesh, null, tr)) break
             }

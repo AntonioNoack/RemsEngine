@@ -8,7 +8,7 @@ import me.anno.ecs.components.light.DirectionalLight
 import me.anno.ecs.components.light.LightSpawner
 import me.anno.ecs.components.light.PointLight
 import me.anno.ecs.components.light.sky.Skybox
-import me.anno.ecs.components.mesh.MeshCallback
+import me.anno.ecs.components.mesh.MeshSpawnerCallback
 import me.anno.ecs.components.mesh.MeshComponentBase
 import me.anno.ecs.components.mesh.MeshSpawner
 import me.anno.ecs.components.mesh.material.Material
@@ -226,7 +226,7 @@ fun main() {
         var count2 = 0
         val cubeMesh = Shapes.flatCube.scaled(0.4f).front
         val debugCubeSpawner = object : MeshSpawner() {
-            override fun forEachMesh(pipeline: Pipeline?, callback: MeshCallback) {
+            override fun forEachMesh(pipeline: Pipeline?, callback: MeshSpawnerCallback) {
                 for (index in 0 until count0) {
                     if (callback.call(cubeMesh, mat0, getTransform(index))) return
                 }
