@@ -50,7 +50,7 @@ object Systems : PrefabSaveable() {
 
     private val systemSorter = Comparator<System> { o1, o2 ->
         o1.priority.compareTo(o2.priority)
-            .ifSame(o1.className.compareTo(o2.className))
+            .ifSame { o1.className.compareTo(o2.className) }
     }
 
     // do we need unregistering?

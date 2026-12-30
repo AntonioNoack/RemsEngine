@@ -22,6 +22,11 @@ object GFXFeatures {
     var isOpenGLES = false
 
     /**
+     * Whether we run on Vulkan.
+     * */
+    var isVulkan = false
+
+    /**
      * Whether the GPU weak.
      * Weak is anything below a GTX 1080 TI.
      * todo create a mini benchmark to determine this???

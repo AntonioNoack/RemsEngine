@@ -106,6 +106,7 @@ abstract class GPUShader(val name: String, uniformCacheSize: Int) : ICacheData {
         var safeShaderBinding = false
         var lastProgram = -1
         var showUniformWarnings = false
+        val textureIndices = HashMap<String, Int>()
 
         fun restoreBinding(lastProgram: Int) {
             if (lastProgram >= 0) {

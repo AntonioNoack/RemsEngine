@@ -90,22 +90,23 @@ object GLFWListeners {
     }
 
     fun registerCallbacks(window: OSWindow) {
-        GLFW.glfwSetDropCallback(window.pointer) { _: Long, count: Int, names: Long ->
+        val pointer = window.pointer
+        GLFW.glfwSetDropCallback(pointer) { _: Long, count: Int, names: Long ->
             handleDropCallback(window, count, names)
         }
-        GLFW.glfwSetCharModsCallback(window.pointer) { _, codepoint, _ ->
+        GLFW.glfwSetCharModsCallback(pointer) { _, codepoint, _ ->
             handleCharMods(window, codepoint)
         }
-        GLFW.glfwSetCursorPosCallback(window.pointer) { _, xPosition, yPosition ->
+        GLFW.glfwSetCursorPosCallback(pointer) { _, xPosition, yPosition ->
             handleCursorPos(window, xPosition, yPosition)
         }
-        GLFW.glfwSetMouseButtonCallback(window.pointer) { _, button, action, _ ->
+        GLFW.glfwSetMouseButtonCallback(pointer) { _, button, action, _ ->
             handleMouseButton(window, button, action)
         }
-        GLFW.glfwSetScrollCallback(window.pointer) { _, xOffset, yOffset ->
+        GLFW.glfwSetScrollCallback(pointer) { _, xOffset, yOffset ->
             handleScroll(window, xOffset, yOffset)
         }
-        GLFW.glfwSetKeyCallback(window.pointer) { window1, key, scancode, action, mods ->
+        GLFW.glfwSetKeyCallback(pointer) { window1, key, scancode, action, mods ->
             handleKeyCallback(window, window1, key, scancode, action, mods)
         }
     }

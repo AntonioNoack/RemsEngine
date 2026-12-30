@@ -30,11 +30,9 @@ import org.apache.logging.log4j.LogManager
 import org.joml.Vector2f
 import org.joml.Vector3f
 import org.joml.Vector4f
-import org.lwjgl.opengl.GL15C.glGenBuffers
-import org.lwjgl.opengl.GL43C.GL_BUFFER
-import org.lwjgl.opengl.GL43C.glObjectLabel
 import org.lwjgl.opengl.GL46C
 import org.lwjgl.opengl.GL46C.GL_ALREADY_SIGNALED
+import org.lwjgl.opengl.GL46C.GL_BUFFER
 import org.lwjgl.opengl.GL46C.GL_BUFFER_UPDATE_BARRIER_BIT
 import org.lwjgl.opengl.GL46C.GL_CONDITION_SATISFIED
 import org.lwjgl.opengl.GL46C.GL_COPY_READ_BUFFER
@@ -50,9 +48,11 @@ import org.lwjgl.opengl.GL46C.glDeleteBuffers
 import org.lwjgl.opengl.GL46C.glDeleteSync
 import org.lwjgl.opengl.GL46C.glFenceSync
 import org.lwjgl.opengl.GL46C.glFlushMappedBufferRange
+import org.lwjgl.opengl.GL46C.glGenBuffers
 import org.lwjgl.opengl.GL46C.glGetBufferSubData
 import org.lwjgl.opengl.GL46C.glMapBuffer
 import org.lwjgl.opengl.GL46C.glMemoryBarrier
+import org.lwjgl.opengl.GL46C.glObjectLabel
 import org.lwjgl.opengl.GL46C.glUnmapBuffer
 import java.nio.Buffer
 import java.nio.ByteBuffer

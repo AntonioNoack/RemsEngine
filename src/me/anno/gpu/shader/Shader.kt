@@ -7,6 +7,7 @@ import me.anno.gpu.shader.ShaderLib.matMul
 import me.anno.gpu.shader.builder.ShaderPrinting.implementPrinting
 import me.anno.gpu.shader.builder.Variable
 import me.anno.gpu.shader.builder.VariableMode
+import me.anno.utils.GFXFeatures.isVulkan
 import me.anno.utils.structures.Compare.ifSame
 import me.anno.utils.structures.lists.Lists.any2
 import me.anno.utils.structures.lists.Lists.indexOfFirst2
@@ -14,12 +15,9 @@ import me.anno.utils.types.Strings.splitLines
 import org.apache.logging.log4j.LogManager
 import org.lwjgl.opengl.GL46C
 
-// todo for debugging, it would be nice to be able to print stuff from a shader.
-//  (according to ChatGPT), we can write to SSBOs from a shader, and use atomics via atomicCounterIncrement, GL_ATOMIC_COUNTER_BUFFER
-//  printf("message %s, %ld, ...", data...) -> printBuffer[idx++*16] = #messageId
-
-// todo to get rid of the attribute limit, use SSBOs for loading data:
+// to get rid of the attribute limit, use SSBOs for loading data:
 //  data sources: per-instance | per-mesh
+//  -> is called vertex pulling instead of vertex pushing
 
 open class Shader(
     shaderName: String,
@@ -31,8 +29,11 @@ open class Shader(
 ) : GPUShader(shaderName, countUniforms(vertexVariables, fragmentVariables)) {
 
     companion object {
+
         private val LOGGER = LogManager.getLogger(Shader::class)
+
         val builder = StringBuilder(4096) // we only need one, because we compile serially anyway
+        val uniformBuilder = StringBuilder()
 
         private fun countUniforms(vertexVariables: List<Variable>, fragmentVariables: List<Variable>): Int {
             return countUniforms(vertexVariables) + countUniforms(fragmentVariables)
@@ -122,7 +123,15 @@ open class Shader(
             glslVersion = 330 // needed for layout(location=x) qualifier
         }
 
+        uniformTypes.clear()
+
         val versionString = formatVersion(glslVersion) + "\n// $name\n"
+
+        var inCtr = 0
+        var outCtr = 0
+
+        textureIndices.clear()
+        textureIndices[""] = 0 // 0 is reserved for uniforms
 
         // the shaders are like a C compilation process, .o-files: after linking, they can be removed
         builder.clear()
@@ -136,29 +145,61 @@ open class Shader(
         appendPrecisions(vertexVariables)
         builder.append(matMul)
 
-        for (v in vertexVariables) {
+        if (isVulkan) {
+            uniformBuilder.clear()
+            uniformBuilder.append("layout(set=0,binding=0) uniform UniformBuffer {\n")
+        }
+
+        for (vi in vertexVariables.indices) {
+            val v = vertexVariables[vi]
             val prefix = when (v.inOutMode) {
                 VariableMode.ATTR -> attribute
                 VariableMode.IN, VariableMode.INOUT, VariableMode.INMOD -> "uniform"
                 VariableMode.OUT -> "out"
             }
-            v.declare(builder, prefix, false)
+            if (isVulkan) {
+                if (prefix == "uniform") {
+                    if (v.type.isSampler) {
+                        // samplers are still properly supported in Vulkan
+                        val slot = textureIndices.getOrPut(v.name) { textureIndices.size }
+                        builder.append("layout(set=0,binding=").append(slot).append(") ")
+                        v.declare(builder, prefix, false)
+                    } else {
+                        // but anything else needs to be inside a uniform block
+                        v.declare(uniformBuilder, "  ", false)
+                    }
+                } else {
+                    val slot = when (v.inOutMode) {
+                        VariableMode.ATTR -> inCtr++
+                        VariableMode.OUT -> outCtr++
+                        else -> error("Invalid state")
+                    }
+                    builder.append("layout(location=").append(slot).append(") ")
+                    v.declare(builder, prefix, false)
+                }
+            } else {
+                v.declare(builder, prefix, false)
+            }
+
             if (prefix == "uniform") {
-                // todo if types are incompatible, warn
+                val prevType = uniformTypes[v.name]
                 uniformTypes[v.name] = v
+                if (prevType != null && v != prevType) {
+                    // if types are incompatible, warn
+                    LOGGER.warn("Inconsistent uniform types for $v: also known as $prevType")
+                }
             }
         }
 
         for (vi in varyings.indices) {
             val v = varyings[vi]
+            if (isVulkan) builder.append("layout(location=").append(vi).append(") ")
             builder.append(v.getVaryingModifiers())
-            builder.append("out ")
-            builder.append(v.type.glslName)
-            builder.append(' ')
-            builder.append(v.name)
-            builder.append(";\n")
+                .append("out ").append(v.type.glslName).append(' ')
+                .append(v.name).append(";\n")
         }
 
+        builder.append(uniformBuilder).append("} uniforms;\n")
         builder.append(vertexShader.replace("#extension ", "// #extension "))
         hasPrinting = builder.implementPrinting()
 
@@ -176,14 +217,14 @@ open class Shader(
 
         for (vi in varyings.indices) {
             val v = varyings[vi]
+            if (isVulkan) builder.append("layout(location=").append(vi).append(") ")
             builder.append(v.getVaryingModifiers())
             builder.append("in ").append(v.type.glslName)
                 .append(' ').append(v.name).append(";\n")
         }
 
-        var outCtr = 0
         for (v in fragmentVariables.sortedWith { a, b ->
-            a.type.compareTo(b.type).ifSame(a.name.compareTo(b.name))
+            a.type.compareTo(b.type).ifSame { a.name.compareTo(b.name) }
         }) {
             val prefix = when (v.inOutMode) {
                 VariableMode.ATTR -> throw IllegalArgumentException("Fragment variable must not have type ATTR")
@@ -195,10 +236,27 @@ open class Shader(
                     "out"
                 }
             }
-            v.declare(builder, prefix, false)
+
+            if (isVulkan && prefix == "uniform") {
+                if (v.type.isSampler) {
+                    val slot = textureIndices.getOrPut(v.name) { textureIndices.size }
+                    builder.append("layout(set=0,binding=").append(slot).append(") ")
+                    v.declare(builder, prefix, false)
+                } else {
+                    if (v.name !in uniformTypes) {
+                        v.declare(uniformBuilder, "  ", false)
+                    } // else already known, a duplicate
+                }
+            } else {
+                v.declare(builder, prefix, false)
+            }
+
             if (prefix == "uniform") {
-                // todo if types are incompatible, warn
+                val prevType = uniformTypes[v.name]
                 uniformTypes[v.name] = v
+                if (prevType != null && v != prevType) {
+                    LOGGER.warn("Inconsistent uniform type for $v: also known as $prevType")
+                }
             }
         }
 
@@ -207,6 +265,7 @@ open class Shader(
         ) "out vec4 glFragColor;\n" + fragmentShader.replace("gl_FragColor", "glFragColor")
         else fragmentShader
 
+        builder.append(uniformBuilder).append("} uniforms;\n")
         builder.append(base.replace("#extension ", "// #extension "))
         hasPrinting = builder.implementPrinting() or hasPrinting
 

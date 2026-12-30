@@ -2,6 +2,7 @@ package me.anno.gpu.shader.builder
 
 import me.anno.gpu.GFX
 import me.anno.gpu.shader.GLSLType
+import me.anno.utils.GFXFeatures.isVulkan
 import me.anno.utils.assertions.assertEquals
 import me.anno.utils.types.Booleans.hasFlag
 import me.anno.utils.types.Booleans.withFlag
@@ -161,12 +162,12 @@ class Variable(
             else -> 1000
         } * max(1, arraySize)
 
-    fun isSamplerArray(prefix: String?): Boolean {
-        return prefix != null && prefix.startsWith("uniform") && arraySize > 0 && type.isSampler
+    fun isSamplerArray(): Boolean {
+        return arraySize > 0 && type.isSampler
     }
 
     fun declare(code: StringBuilder, prefix: String?, assign: Boolean) {
-        if (isSamplerArray(prefix)) {
+        if (isSamplerArray()) {
             declareSamplerArray(code, prefix)
         } else if (type.isSpecialLayoutType) {
             declareSpecialLayout(code)
@@ -258,7 +259,7 @@ class Variable(
     }
 
     fun declareForAssignment(code: StringBuilder, prefix: String? = null) {
-        if (isSamplerArray(prefix)) {
+        if (isSamplerArray()) {
             throw IllegalStateException("Cannot assign to uniform array")
         } else {
             // define normal variable
