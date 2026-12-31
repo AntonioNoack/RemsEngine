@@ -199,7 +199,7 @@ open class Shader(
                 .append(v.name).append(";\n")
         }
 
-        builder.append(uniformBuilder).append("} uniforms;\n")
+        if (isVulkan) builder.append(uniformBuilder).append("} uniforms;\n")
         builder.append(vertexShader.replace("#extension ", "// #extension "))
         hasPrinting = builder.implementPrinting()
 
@@ -265,7 +265,7 @@ open class Shader(
         ) "out vec4 glFragColor;\n" + fragmentShader.replace("gl_FragColor", "glFragColor")
         else fragmentShader
 
-        builder.append(uniformBuilder).append("} uniforms;\n")
+        if (isVulkan) builder.append(uniformBuilder).append("} uniforms;\n")
         builder.append(base.replace("#extension ", "// #extension "))
         hasPrinting = builder.implementPrinting() or hasPrinting
 
